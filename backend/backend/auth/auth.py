@@ -25,6 +25,7 @@ from jose import (
     JWTError
 )
 from passlib.context import CryptContext
+from sqlalchemy.orm import Session
 from fastapi import (
     HTTPException,
     status,
@@ -32,20 +33,20 @@ from fastapi import (
 )
 
 # Models
-from backend.backend.auth.models import (
+from backend.auth.models import (
     TokenPayload,
     RefreshTokenData
 )
 
-# --------------------
-# Configuration
-# --------------------
+# Settings
+from backend.settings import settings
 
-SECRET_KEY = "CHANGE_ME"  # load from env
-ALGORITHM = "HS256"
-
-ACCESS_TOKEN_EXPIRE_MINUTES = 15
-REFRESH_TOKEN_EXPIRE_DAYS = 30
+# Database tables
+from backend.database.tables import (
+    User,
+    RefreshToken,
+    AuthLog
+)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -53,7 +54,7 @@ class Auth(BaseModel):
     class Config:
         arbitrary_types_allowed = True
 
-    db: any  # inject your DB/session/repo abstraction here
+    db: Session
 
     # ----------------
     # Passwords
@@ -75,7 +76,7 @@ class Auth(BaseModel):
     ) -> str:
 
         expire = datetime.now(timezone.utc) + (
-            expires or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+            expires or timedelta(minutes=settings.access_token_expire_minutes)
         )
 
 
@@ -86,11 +87,11 @@ class Auth(BaseModel):
             "jti": str(uuid.uuid4()),
         }
 
-        return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+        return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
     def create_refresh_token(self, user_id: str, device_id: str) -> str:
         token_id = str(uuid.uuid4())
-        expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+        expire = datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
 
 
         payload = {
@@ -100,9 +101,9 @@ class Auth(BaseModel):
             "type": "refresh",
         }
 
-        token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+        token = jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
-        self.store_refresh_token(user_id, token_id, device_id, expire)
+        self._insert_refresh_token(user_id, token_id, device_id, expire)
         return token
 
     # ----------------
@@ -110,7 +111,7 @@ class Auth(BaseModel):
     # ----------------
     def verify_access_token(self, token: str) -> TokenPayload:
         try:
-            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
             return TokenPayload(**payload)
         except JWTError:
             raise HTTPException(
@@ -121,7 +122,7 @@ class Auth(BaseModel):
 
     def verify_refresh_token(self, token: str) -> RefreshTokenData:
         try:
-            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
         except JWTError:
             raise HTTPException(status_code=401, detail="Invalid refresh token")
 
@@ -130,17 +131,23 @@ class Auth(BaseModel):
         user_id = payload["sub"]
 
 
-        record = self.db.get_refresh_token(token_id)
+        record = self._get_refresh_token(token_id)
 
         if not record or record.revoked:
             raise HTTPException(status_code=401, detail="Refresh token revoked")
 
-        return record
+        return RefreshTokenData(
+            user_id=record.user_id,
+            token_id=record.token_id,
+            device_id=record.device_id,
+            expires_at=record.expires_at,
+            revoked=record.revoked,
+        )
 
     # ----------------
     # Refresh token lifecycle
     # ----------------
-    def store_refresh_token(
+    def _insert_refresh_token(
         self,
         user_id: str,
         token_id: str,
@@ -148,38 +155,50 @@ class Auth(BaseModel):
         expires_at: datetime,
 
     ) -> None:
-        self.db.insert_refresh_token(
-
-            RefreshTokenData(
-                user_id=user_id,
+        self.db.add(
+            RefreshToken(
                 token_id=token_id,
+                user_id=user_id,
                 device_id=device_id,
                 expires_at=expires_at,
             )
         )
+        self.db.commit()
 
     def rotate_refresh_token(self, old_token: str) -> str:
         old = self.verify_refresh_token(old_token)
+        self.detect_refresh_token_reuse(old.token_id, old.user_id)
         self.revoke_refresh_token(old.token_id)
         return self.create_refresh_token(old.user_id, old.device_id)
 
     def revoke_refresh_token(self, token_id: str) -> None:
-        self.db.revoke_refresh_token(token_id)
+        record = self._get_refresh_token(token_id)
+        if record:
+            record.revoked = True
+            self.db.commit()
 
     def revoke_all_user_tokens(self, user_id: str) -> None:
-        self.db.revoke_all_refresh_tokens(user_id)
+        self.db.query(RefreshToken).filter(
+            RefreshToken.user_id == user_id
+        ).update({"revoked": True})
+        self.db.commit()
+
+    def _get_refresh_token(self, token_id: str) -> Optional[RefreshToken]:
+        return self.db.query(RefreshToken).filter(
+            RefreshToken.token_id == token_id
+        ).first()
 
     # ----------------
     # FastAPI helpers
     # ----------------
-    def get_current_user(self, request: Request):
+    def get_current_user(self, request: Request) -> User:
         token = request.cookies.get("access_token")
         if not token:
             raise HTTPException(status_code=401, detail="Missing access token")
 
 
         payload = self.verify_access_token(token)
-        user = self.db.get_user(payload.sub)
+        user = self._get_user(payload.sub)
 
 
         if not user:
@@ -213,8 +232,8 @@ class Auth(BaseModel):
     # ----------------
     # Authentication
     # ----------------
-    def authenticate_user(self, email: str, password: str):
-        user = self.db.get_user_by_email(email)
+    def authenticate_user(self, email: str, password: str) -> Optional[User]:
+        user = self._get_user_by_email(email)
         if not user:
             return None
 
@@ -223,28 +242,45 @@ class Auth(BaseModel):
 
         return user
 
-    def change_password(self, user_id: str, old_password: str, new_password: str):
-        user = self.db.get_user(user_id)
-        if not self.verify_password(old_password, user.password_hash):
+    def change_password(self, user_id: str, old_password: str, new_password: str) -> None:
+        user = self._get_user(user_id)
+        if not user or not self.verify_password(old_password, user.password_hash):
             raise HTTPException(status_code=403, detail="Invalid password")
 
         user.password_hash = self.hash_password(new_password)
-        self.db.save_user(user)
+        self._save_user(user)
 
 
         self.invalidate_sessions_on_password_change(user_id)
 
-    def invalidate_sessions_on_password_change(self, user_id: str):
+    def invalidate_sessions_on_password_change(self, user_id: str) -> None:
         self.revoke_all_user_tokens(user_id)
+
+    # ----------------
+    # User persistence
+    # ----------------
+    def _get_user(self, user_id: str) -> Optional[User]:
+        return self.db.query(User).filter(User.id == user_id).first()
+
+    def _get_user_by_email(self, email: str) -> Optional[User]:
+        return self.db.query(User).filter(User.email == email).first()
+
+    def _save_user(self, user: User) -> None:
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
 
     # ----------------
     # Security intelligence
     # ----------------
     def is_token_revoked(self, token_id: str) -> bool:
-        return self.db.is_refresh_token_revoked(token_id)
+        return self._is_refresh_token_revoked(token_id)
 
+    def _is_refresh_token_revoked(self, token_id: str) -> bool:
+        record = self._get_refresh_token(token_id)
+        return bool(record and record.revoked)
 
-    def detect_refresh_token_reuse(self, token_id: str, user_id: str):
+    def detect_refresh_token_reuse(self, token_id: str, user_id: str) -> None:
         if self.is_token_revoked(token_id):
             self.revoke_all_user_tokens(user_id)
 
@@ -257,12 +293,27 @@ class Auth(BaseModel):
         ip: str,
 
         user_agent: str,
-    ):
-        self.db.insert_auth_log(
+    ) -> None:
+        self._insert_auth_log(
             user_id=user_id,
             event_type=event_type,
             ip=ip,
             user_agent=user_agent,
-            timestamp=datetime.now(timezone.utc),
-
         )
+
+    def _insert_auth_log(
+        self,
+        user_id: str,
+        event_type: str,
+        ip: str,
+        user_agent: str,
+    ) -> None:
+        self.db.add(
+            AuthLog(
+                user_id=user_id,
+                event_type=event_type,
+                ip=ip,
+                user_agent=user_agent,
+            )
+        )
+        self.db.commit()

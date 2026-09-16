@@ -145,6 +145,20 @@ brew install procmux
 
 ## 🚀 Quick Start
 
+### Option A: Docker Compose (whole stack, no local Python/Node setup needed)
+
+```bash
+cp .env.example .env   # adjust values as needed
+docker compose up --build
+```
+
+This starts Postgres, the backend (with `--reload`), and the frontend together:
+- **Backend**: http://localhost:8000 (`/docs` for Swagger UI)
+- **Frontend**: http://localhost:3000
+- **Postgres**: localhost:5432
+
+### Option B: procmux (local dev, faster iteration)
+
 ### 1. Start Development Environment
 
 ```bash

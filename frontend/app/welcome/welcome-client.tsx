@@ -8,15 +8,22 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Button } from "~/components/common";
-import { getAuthToken } from "~/lib/auth";
+import { isAuthenticated as checkAuthenticated } from "~/lib/auth";
 
 export function WelcomeClient() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    setIsAuthenticated(!!getAuthToken());
-    setIsLoading(false);
+    let cancelled = false;
+    checkAuthenticated().then((result) => {
+      if (cancelled) return;
+      setIsAuthenticated(result);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (isLoading) {

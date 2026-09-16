@@ -7,7 +7,8 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { clearAuthToken, getAuthToken } from "~/lib/auth";
+import { isAuthenticated as checkAuthenticated } from "~/lib/auth";
+import { AuthService } from "~/services/auth.service";
 import { Button } from "./common";
 
 export function HeaderClient() {
@@ -15,12 +16,17 @@ export function HeaderClient() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check authentication status on client mount
-    setIsAuthenticated(!!getAuthToken());
+    let cancelled = false;
+    checkAuthenticated().then((result) => {
+      if (!cancelled) setIsAuthenticated(result);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const handleLogout = () => {
-    clearAuthToken();
+  const handleLogout = async () => {
+    await AuthService.logout().catch(() => {});
     setIsAuthenticated(false);
     navigate("/login");
   };

@@ -23,8 +23,8 @@ export function Button({
     "font-medium rounded-lg transition-colors duration-200 inline-flex items-center justify-center";
 
   const variantStyles = {
-    primary: "bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-400",
-    secondary: "bg-gray-200 text-gray-900 hover:bg-gray-300 disabled:bg-gray-400",
+    primary: "bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-400",
+    secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200 disabled:bg-gray-400",
     danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-gray-400",
   };
 
@@ -98,7 +98,7 @@ export function Input({ label, error, className, id, ...props }: InputProps) {
       <input
         id={inputId}
         className={cn(
-          "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500",
+          "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500",
           error && "border-red-500 focus:ring-red-500",
           className
         )}
@@ -116,7 +116,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ className, children, ...props }: CardProps) {
   return (
     <div
-      className={cn("bg-white rounded-lg shadow-md p-6", className)}
+      className={cn("bg-white rounded-xl border border-gray-200 shadow-sm p-6", className)}
       {...props}
     >
       {children}
@@ -160,7 +160,7 @@ export function Loader({ size = "md" }: LoaderProps) {
 
   return (
     <svg
-      className={cn("animate-spin text-blue-600", sizeClasses[size])}
+      className={cn("animate-spin text-primary-600", sizeClasses[size])}
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"

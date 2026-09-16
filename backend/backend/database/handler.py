@@ -12,13 +12,13 @@ from sqlalchemy.orm import (
 )
 
 # Database connection
-from backend.backend.database.conn import Database
+from backend.database.conn import Database
 
 # Tables
-from backend.backend.database.tables import *
+from backend.database.tables import *
 
 # Logger
-from backend.backend.logger import logger
+from backend.logger import logger
 
 class DatabaseHandler:
     def __init__(self, database_engine: sqlalchemy.create_engine) -> None:

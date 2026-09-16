@@ -6,7 +6,7 @@ file:backend/backend/api.py
 """
 
 from fastapi import FastAPI
-from fastapi.responses import ORJSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 from contextlib import asynccontextmanager
 
@@ -15,6 +15,9 @@ from backend.routes import routes
 
 # Rate limiter
 from backend.rate_limiter import FastAPILimiter
+
+# Settings
+from backend.settings import settings
 
 # Logger
 from backend.logger import logger
@@ -29,8 +32,22 @@ async def lifespan(api: FastAPI):
     # Initialize the cache manager
     from backend.cache.cache_manager import init_cache_manager
     init_cache_manager(max_size=2000, ttl=3600)
-    
+
     await FastAPILimiter.init()
+
+    # Initialize the database
+    from backend.database import Database, DatabaseHandler
+    database = Database(
+        username=settings.db_user,
+        password=settings.db_password,
+        database_name=settings.db_name,
+        host=settings.db_host,
+        port=settings.db_port,
+    )
+    engine = database.create_database_engine_instance()
+    handler = DatabaseHandler(engine)
+    api.state.db_sessionmaker = handler.database_session
+
     yield
 
     # Shutdown events
@@ -43,11 +60,14 @@ api = FastAPI(
     lifespan=lifespan
 )
 
-# Adding middlewares
-middlewares = []
-for middleware in middlewares:
-    api.add_middleware(middleware)
-
+# CORS
+api.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.cors_origins],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 for router in routes:
     api.include_router(router)

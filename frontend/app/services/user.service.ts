@@ -4,40 +4,33 @@
 
 import { apiClient } from "../lib/api";
 import { API_ENDPOINTS } from "../lib/constants";
-
-export interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  roles?: string[];
-  createdAt?: string;
-  updatedAt?: string;
-}
+import type { User } from "../lib/auth";
 
 export interface UpdateUserRequest {
-  name?: string;
   email?: string;
+  is_active?: boolean;
+}
+
+export interface UserListResponse {
+  items: User[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export class UserService {
-  static async getUsers(page = 1, limit = 20) {
-    return apiClient.get(
-      `${API_ENDPOINTS.USERS.LIST}?page=${page}&limit=${limit}`
+  static async getUsers(limit = 20, offset = 0): Promise<UserListResponse> {
+    return apiClient.get<UserListResponse>(
+      `${API_ENDPOINTS.USERS.LIST}?limit=${limit}&offset=${offset}`
     );
   }
 
-  static async getUser(id: string): Promise<UserProfile> {
-    return apiClient.get<UserProfile>(API_ENDPOINTS.USERS.GET(id));
+  static async getUser(id: string): Promise<User> {
+    return apiClient.get<User>(API_ENDPOINTS.USERS.GET(id));
   }
 
-  static async updateUser(
-    id: string,
-    data: UpdateUserRequest
-  ): Promise<UserProfile> {
-    return apiClient.put<UserProfile>(
-      API_ENDPOINTS.USERS.UPDATE(id),
-      data
-    );
+  static async updateUser(id: string, data: UpdateUserRequest): Promise<User> {
+    return apiClient.patch<User>(API_ENDPOINTS.USERS.UPDATE(id), data);
   }
 
   static async deleteUser(id: string): Promise<void> {
