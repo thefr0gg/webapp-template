@@ -2,6 +2,7 @@
  * Dashboard Page (Protected Route)
  */
 
+import { Activity, Users, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Route } from "./+types/dashboard";
 import { useAuthRequired } from "~/lib/hooks";
@@ -17,9 +18,9 @@ export function meta({}: Route.MetaArgs) {
 }
 
 const PLACEHOLDER_STATS = [
-  { label: "Total Users", value: "—", accent: "text-primary-600" },
-  { label: "Active Sessions", value: "—", accent: "text-emerald-600" },
-  { label: "API Calls", value: "—", accent: "text-violet-600" },
+  { label: "Total Users", icon: Users, value: "—", accent: "text-primary-600" },
+  { label: "Active Sessions", icon: Activity, value: "—", accent: "text-emerald-600" },
+  { label: "API Calls", icon: Zap, value: "—", accent: "text-violet-600" },
 ];
 
 export default function DashboardPage() {
@@ -69,7 +70,10 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {PLACEHOLDER_STATS.map((stat) => (
           <Card key={stat.label}>
-            <h3 className="text-sm font-medium text-gray-500 mb-2">{stat.label}</h3>
+            <h3 className="flex items-center gap-2 text-sm font-medium text-gray-500 mb-2">
+              <stat.icon className={`h-4 w-4 ${stat.accent}`} aria-hidden="true" />
+              {stat.label}
+            </h3>
             <p className={`text-3xl font-bold ${stat.accent}`}>{stat.value}</p>
             <p className="text-xs text-gray-400 mt-1">Demo placeholder</p>
           </Card>

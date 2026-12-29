@@ -2,12 +2,13 @@
  * Header / Footer
  */
 
+import { LayoutDashboard, LogIn, LogOut, UserPlus } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router";
 import { useAuth } from "~/lib/auth";
 import { Button } from "./common";
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `font-medium ${isActive ? "text-primary-600" : "text-gray-700 hover:text-gray-900"}`;
+  `inline-flex items-center gap-1.5 font-medium ${isActive ? "text-primary-600" : "text-gray-700 hover:text-gray-900"}`;
 
 export function Header() {
   const { status, logout } = useAuth();
@@ -29,9 +30,11 @@ export function Header() {
           {status === "authenticated" && (
             <>
               <NavLink to="/dashboard" className={navLink}>
+                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                 Dashboard
               </NavLink>
               <Button onClick={handleLogout} variant="secondary" size="sm">
+                <LogOut className="h-4 w-4 mr-1.5" aria-hidden="true" />
                 Logout
               </Button>
             </>
@@ -39,9 +42,11 @@ export function Header() {
           {status === "anonymous" && (
             <>
               <NavLink to="/login" className={navLink}>
+                <LogIn className="h-4 w-4" aria-hidden="true" />
                 Login
               </NavLink>
               <NavLink to="/register" className={navLink}>
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
                 Register
               </NavLink>
             </>
