@@ -140,9 +140,9 @@ Shape and elevation
    * - Header
      - none
      - ``shadow-sm``
-   * - Overlays (future)
+   * - Overlays: dialogs, menus, toasts
      - ``rounded-xl``
-     - ``shadow-xl``
+     - ``shadow-xl`` (``border border-gray-200``)
 
 Icons
 -----
@@ -213,7 +213,29 @@ Dialogs
    only for destructive actions. Closes with Escape, the X, Cancel or an overlay
    click, and focus returns to what opened it. Use a dialog to confirm
    consequential changes (such as the address you sign in with), not for routine
-   messages: use an ``Alert`` for those.
+   messages.
+
+Dropdown menus
+   ``DropdownMenu`` for a short list of actions behind one trigger (the account
+   menu in the header). Items are verbs or destinations; navigation items are
+   real links (``<DropdownMenuItem asChild><Link .../></DropdownMenuItem>``).
+   The trigger needs an accessible name (``aria-label``) if it shows only an
+   icon. Radix gives arrow-key navigation, type-ahead, Escape and focus return.
+   Don't hide the only route to a primary action inside a menu, and don't nest
+   menus.
+
+Toasts
+   ``toast.success("Profile updated.")`` from ``~/components/ui/sonner`` for a
+   transient confirmation of something the user just did. One short sentence,
+   past tense, no exclamation mark. Toasts disappear on their own and are
+   announced politely to screen readers, so never put anything in one that the
+   user must act on. **Errors and anything needing action stay inline in an**
+   ``Alert`` next to the thing that failed.
+
+Choosing the right message
+   * Result of the action the user just took, nothing to do: toast.
+   * Something went wrong, or the user must do something: inline ``Alert``.
+   * Needs a decision before it happens: ``ConfirmDialog``.
 
 States and motion
 -----------------

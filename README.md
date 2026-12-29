@@ -436,7 +436,7 @@ documented in [`docs/design-language.rst`](docs/design-language.rst). The fronte
 mechanical parts: palette, text contrast, no inline styles, no raw `<button>`, Lucide icons only.
 
 Component library: shadcn/ui (Radix primitives, restyled to our palette) for complex widgets such as dialogs,
-added only when needed. See the "Overlays" section of the design language; `components/ui/dialog.tsx` is the example.
+added only when needed. See the "Overlays" section of the design language; `components/ui/` has the dialog, dropdown menu (header account menu) and toast (`sonner`).
 
 ## 🧪 Testing
 

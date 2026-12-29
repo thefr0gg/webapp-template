@@ -11,6 +11,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { ButtonLink } from "./components/common";
 import { Header, Footer } from "./components/layout";
+import { Toaster } from "./components/ui/sonner";
 import { AuthProvider } from "./lib/auth";
 
 export const links: Route.LinksFunction = () => [
@@ -40,6 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <Header />
           <div className="min-h-[calc(100vh-200px)]">{children}</div>
           <Footer />
+          <Toaster />
         </AuthProvider>
         <ScrollRestoration />
         <Scripts />

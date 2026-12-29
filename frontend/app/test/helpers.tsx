@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { Toaster } from "~/components/ui/sonner";
 import { AuthProvider } from "~/lib/auth";
 import type { User } from "~/lib/types";
 
@@ -30,6 +31,7 @@ export function renderApp(ui: React.ReactNode, { path = "/" } = {}) {
           <Route path="*" element={ui} />
         </Routes>
         <LocationDisplay />
+        <Toaster />
       </AuthProvider>
     </MemoryRouter>
   );

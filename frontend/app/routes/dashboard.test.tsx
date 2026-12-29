@@ -78,7 +78,7 @@ describe("DashboardPage", () => {
     await changeEmailTo("new@example.com");
     await userEvent.click(await screen.findByRole("button", { name: "Change email" }));
 
-    expect(await screen.findByText("Profile updated.")).toBeInTheDocument();
+    expect(await screen.findByText("Profile updated.")).toBeInTheDocument(); // toast
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     // The greeting follows the new address instead of showing the stale one.
     expect(screen.getByText("new@example.com", { selector: "span" })).toBeInTheDocument();

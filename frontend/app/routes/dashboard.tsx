@@ -9,6 +9,7 @@ import { useAuth } from "~/lib/auth";
 import { useAuthRequired } from "~/lib/hooks";
 import { Card, Loader, Button, Input, Alert } from "~/components/common";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog";
+import { toast } from "~/components/ui/sonner";
 import { UserService } from "~/services/user.service";
 import { formatError } from "~/lib/utils";
 
@@ -34,7 +35,6 @@ export default function DashboardPage() {
   const email = draftEmail ?? user?.email ?? "";
   const [isSaving, setIsSaving] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   if (isChecking || !user) {
@@ -55,12 +55,11 @@ export default function DashboardPage() {
 
   const handleConfirm = async () => {
     setIsSaving(true);
-    setSaveMessage(null);
     setSaveError(null);
     try {
       updateUser(await UserService.updateUser(user.id, { email }));
       setDraftEmail(null);
-      setSaveMessage("Profile updated.");
+      toast.success("Profile updated.");
     } catch (error) {
       setSaveError(formatError(error));
     } finally {
@@ -94,11 +93,6 @@ export default function DashboardPage() {
       <Card>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Account</h2>
 
-        {saveMessage && (
-          <Alert type="success" className="mb-4">
-            {saveMessage}
-          </Alert>
-        )}
         {saveError && (
           <Alert type="error" className="mb-4">
             {saveError}
