@@ -32,8 +32,12 @@ export function Toaster(props: ToasterProps) {
             "flex w-full items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 text-sm shadow-xl sm:w-90",
           title: "font-medium text-gray-900",
           description: "text-gray-600",
-          closeButton:
-            "focus-ring rounded-lg border border-gray-200 bg-white p-1 text-gray-500 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900",
+          // Unstyled toasts are a flex row; Sonner renders the close button first, so
+          // `order-last` moves it to the right-hand end.
+          closeButton: [
+            "focus-ring order-last ml-auto shrink-0 rounded-lg p-1 text-gray-500",
+            "transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900",
+          ].join(" "),
         },
       }}
       {...props}
