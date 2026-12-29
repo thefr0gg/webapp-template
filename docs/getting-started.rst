@@ -34,3 +34,17 @@ Building these docs
 
    poetry run python scripts/build_backend_docs.py build
    poetry run python scripts/build_backend_docs.py serve --port 9000
+
+Authentication
+--------------
+
+The API uses JWT bearer tokens (no cookies):
+
+* ``POST /api/v1/auth/login`` returns ``access_token``, ``refresh_token`` and the user.
+* Send ``Authorization: Bearer <access_token>`` on protected requests.
+* ``POST /api/v1/auth/refresh`` with ``{"refresh_token": ...}`` returns a new pair;
+  the old refresh token is revoked (rotation).
+* ``POST /api/v1/auth/logout`` with ``{"refresh_token": ...}`` revokes it.
+
+The frontend keeps both tokens in ``localStorage`` and refreshes automatically
+when the access token expires.

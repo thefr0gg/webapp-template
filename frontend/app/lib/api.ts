@@ -1,9 +1,13 @@
 /**
- * Minimal fetch-based API client. Auth uses httpOnly cookies set by the
- * backend, so every request is sent with `credentials: "include"`.
+ * Minimal fetch-based API client using JWT bearer auth.
+ *
+ * - Sends `Authorization: Bearer <access token>` on every request.
+ * - On a 401 it refreshes the token pair once (shared across concurrent
+ *   requests) and retries; if refreshing fails the session is cleared.
  */
 
-import { API_URL } from "./constants";
+import { API_ENDPOINTS, API_URL } from "./constants";
+import { clearTokens, getAccessToken, getRefreshToken, setTokens, type TokenPair } from "./tokens";
 
 export class ApiError extends Error {
   status: number;
@@ -30,13 +34,60 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(message, res.status);
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+let refreshing: Promise<boolean> | null = null;
+
+/** Exchange the refresh token for a new pair. Concurrent callers share one request. */
+function refreshTokens(): Promise<boolean> {
+  refreshing ??= (async () => {
+    const refresh_token = getRefreshToken();
+    if (!refresh_token) return false;
+    try {
+      const res = await fetch(`${API_URL}${API_ENDPOINTS.AUTH.REFRESH}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token }),
+      });
+      if (!res.ok) return false;
+      setTokens((await res.json()) as TokenPair);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+interface RequestOptions {
+  body?: unknown;
+  /** Skip the Authorization header and 401 retry (login, register, ...). */
+  anonymous?: boolean;
+}
+
+async function send(method: string, path: string, { body, anonymous }: RequestOptions) {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = anonymous ? null : getAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  return fetch(`${API_URL}${path}`, {
     method,
-    credentials: "include",
-    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+}
+
+async function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
+  let res = await send(method, path, opts);
+
+  if (res.status === 401 && !opts.anonymous) {
+    if (await refreshTokens()) {
+      res = await send(method, path, opts);
+    } else {
+      clearTokens();
+    }
+  }
 
   if (!res.ok) throw await parseError(res);
   if (res.status === 204) return undefined as T;
@@ -44,8 +95,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const apiClient = {
-  get: <T>(path: string) => request<T>("GET", path),
-  post: <T>(path: string, body?: unknown) => request<T>("POST", path, body),
-  patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, body),
-  delete: <T>(path: string) => request<T>("DELETE", path),
+  get: <T>(path: string, opts?: RequestOptions) => request<T>("GET", path, opts),
+  post: <T>(path: string, body?: unknown, opts?: RequestOptions) =>
+    request<T>("POST", path, { ...opts, body }),
+  patch: <T>(path: string, body?: unknown, opts?: RequestOptions) =>
+    request<T>("PATCH", path, { ...opts, body }),
+  delete: <T>(path: string, opts?: RequestOptions) => request<T>("DELETE", path, opts),
 };

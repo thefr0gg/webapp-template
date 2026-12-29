@@ -7,7 +7,7 @@ import { useNavigate, Link } from "react-router";
 import type { Route } from "./+types/login";
 import { Button, Input, Alert } from "../components/common";
 import { useForm } from "../lib/hooks";
-import { AuthService } from "../services/auth.service";
+import { useAuth } from "../lib/auth";
 import { formatError } from "../lib/utils";
 
 export function meta({}: Route.MetaArgs) {
@@ -24,6 +24,7 @@ interface LoginData {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<LoginData>(
@@ -35,7 +36,7 @@ export default function LoginPage() {
       setServerError(null);
 
       try {
-        await AuthService.login(values);
+        await login(values);
         navigate("/dashboard");
       } catch (error) {
         setServerError(formatError(error));
@@ -73,7 +74,6 @@ export default function LoginPage() {
               placeholder="you@example.com"
               value={form.values.email}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 
@@ -84,7 +84,6 @@ export default function LoginPage() {
               placeholder="••••••••"
               value={form.values.password}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 

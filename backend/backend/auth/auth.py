@@ -85,6 +85,7 @@ class Auth(BaseModel):
             "scopes": scopes,
             "exp": expire,
             "jti": str(uuid.uuid4()),
+            "type": "access",
         }
 
         return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
@@ -112,6 +113,8 @@ class Auth(BaseModel):
     def verify_access_token(self, token: str) -> TokenPayload:
         try:
             payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+            if payload.get("type") != "access":
+                raise JWTError("not an access token")
             return TokenPayload(**payload)
         except JWTError:
             raise HTTPException(
@@ -126,6 +129,8 @@ class Auth(BaseModel):
         except JWTError:
             raise HTTPException(status_code=401, detail="Invalid refresh token")
 
+        if payload.get("type") != "refresh":
+            raise HTTPException(status_code=401, detail="Invalid refresh token")
 
         token_id = payload["jti"]
         user_id = payload["sub"]
@@ -191,11 +196,20 @@ class Auth(BaseModel):
     # ----------------
     # FastAPI helpers
     # ----------------
-    def get_current_user(self, request: Request) -> User:
-        token = request.cookies.get("access_token")
-        if not token:
-            raise HTTPException(status_code=401, detail="Missing access token")
+    @staticmethod
+    def get_bearer_token(request: Request) -> str:
+        """Extract the JWT from an ``Authorization: Bearer <token>`` header."""
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        if scheme.lower() != "bearer" or not token.strip():
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Missing access token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return token.strip()
 
+    def get_current_user(self, request: Request) -> User:
+        token = self.get_bearer_token(request)
 
         payload = self.verify_access_token(token)
         user = self._get_user(payload.sub)
@@ -223,8 +237,7 @@ class Auth(BaseModel):
 
     def require_scope(self, scope: str):
         def dependency(request: Request):
-            token = request.cookies.get("access_token")
-            payload = self.verify_access_token(token)
+            payload = self.verify_access_token(self.get_bearer_token(request))
             if scope not in payload.scopes:
                 raise HTTPException(status_code=403, detail="Insufficient scope")
         return dependency

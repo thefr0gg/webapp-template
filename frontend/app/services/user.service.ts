@@ -4,7 +4,7 @@
 
 import { apiClient } from "../lib/api";
 import { API_ENDPOINTS } from "../lib/constants";
-import type { User } from "../lib/auth";
+import type { User } from "../lib/types";
 
 export interface UpdateUserRequest {
   email?: string;

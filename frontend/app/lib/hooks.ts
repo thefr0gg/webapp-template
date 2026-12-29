@@ -3,25 +3,20 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
-import { getCurrentUser, type User } from "./auth";
+import type { ChangeEvent, FocusEvent, FormEvent } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "./auth";
 
 export function useForm<T extends object>(
   initialValues: T,
   onSubmit: (values: T) => void | Promise<void>
 ) {
   const [values, setValues] = useState<T>(initialValues);
-  const [touched, setTouched] = useState<Partial<Record<string, boolean>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
-  }, []);
-
-  const handleBlur = useCallback((e: ChangeEvent<HTMLInputElement> | React.FocusEvent<HTMLInputElement>) => {
-    const { name } = e.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
   }, []);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -34,25 +29,17 @@ export function useForm<T extends object>(
     }
   };
 
-  return { values, touched, isSubmitting, handleChange, handleBlur, handleSubmit };
+  return { values, isSubmitting, handleChange, handleSubmit };
 }
 
-/** Resolves the current user once on mount; consumers redirect when unauthenticated. */
+/** For protected pages: redirects to /login once we know nobody is signed in. */
 export function useAuthRequired() {
-  const [user, setUser] = useState<User | null>(null);
-  const [isChecking, setIsChecking] = useState(true);
+  const { user, status } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    let cancelled = false;
-    getCurrentUser().then((u) => {
-      if (cancelled) return;
-      setUser(u);
-      setIsChecking(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (status === "anonymous") navigate("/login", { replace: true });
+  }, [status, navigate]);
 
-  return { user, isChecking, isAuthenticated: user !== null };
+  return { user, isChecking: status === "loading" || status === "anonymous" };
 }

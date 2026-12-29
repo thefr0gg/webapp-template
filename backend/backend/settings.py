@@ -27,9 +27,6 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: str = "http://localhost:5173"
 
-    # Cookies
-    cookie_secure: bool = False
-
     # Logging
     enable_file_logging: bool = False
 

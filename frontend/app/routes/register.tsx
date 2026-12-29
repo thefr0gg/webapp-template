@@ -7,7 +7,7 @@ import { useNavigate, Link } from "react-router";
 import type { Route } from "./+types/register";
 import { Button, Input, Alert } from "../components/common";
 import { useForm } from "../lib/hooks";
-import { AuthService } from "../services/auth.service";
+import { useAuth } from "../lib/auth";
 import { formatError, validatePasswordStrength } from "../lib/utils";
 
 export function meta({}: Route.MetaArgs) {
@@ -25,6 +25,7 @@ interface RegisterData {
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<RegisterData>(
@@ -48,7 +49,7 @@ export default function RegisterPage() {
       }
 
       try {
-        await AuthService.register({
+        await register({
           email: values.email,
           password: values.password,
         });
@@ -89,7 +90,6 @@ export default function RegisterPage() {
               placeholder="you@example.com"
               value={form.values.email}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 
@@ -100,7 +100,6 @@ export default function RegisterPage() {
               placeholder="••••••••"
               value={form.values.password}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 
@@ -111,7 +110,6 @@ export default function RegisterPage() {
               placeholder="••••••••"
               value={form.values.confirmPassword}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 

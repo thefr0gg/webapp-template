@@ -3,7 +3,6 @@
  */
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import type { Route } from "./+types/dashboard";
 import { useAuthRequired } from "~/lib/hooks";
 import { Card, Loader, Button, Input, Alert } from "~/components/common";
@@ -24,8 +23,7 @@ const PLACEHOLDER_STATS = [
 ];
 
 export default function DashboardPage() {
-  const { isAuthenticated, isChecking, user } = useAuthRequired();
-  const navigate = useNavigate();
+  const { user, isChecking } = useAuthRequired();
 
   const [email, setEmail] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -33,25 +31,15 @@ export default function DashboardPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isChecking && !isAuthenticated) {
-      navigate("/login");
-    }
-  }, [isChecking, isAuthenticated, navigate]);
-
-  useEffect(() => {
     if (user) setEmail(user.email);
   }, [user]);
 
-  if (isChecking) {
+  if (isChecking || !user) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <Loader size="lg" />
       </div>
     );
-  }
-
-  if (!isAuthenticated || !user) {
-    return null;
   }
 
   const handleSaveEmail = async (e: React.FormEvent) => {
