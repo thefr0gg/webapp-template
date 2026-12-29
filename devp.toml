@@ -4,7 +4,7 @@ config-version = "1.2"
 
 [[process]]
 name = "backend"
-command = "poetry run uvicorn backend.api:api --reload --log-config ./uvicorn.ini"
+command = "poetry run uvicorn backend.api:api --reload --no-proxy-headers --log-config ./uvicorn.ini"
 cwd = "backend"
 autostart = true
 

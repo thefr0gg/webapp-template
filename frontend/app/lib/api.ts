@@ -39,9 +39,29 @@ async function parseError(res: Response): Promise<ApiError> {
 
 let refreshing: Promise<boolean> | null = null;
 
-/** Exchange the refresh token for a new pair. Concurrent callers share one request. */
-function refreshTokens(): Promise<boolean> {
-  refreshing ??= (async () => {
+const REFRESH_LOCK = "webapp-token-refresh";
+
+/** Run `fn` while holding a cross-tab lock (Web Locks API), or directly where unsupported. */
+async function withRefreshLock(fn: () => Promise<boolean>): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    return await navigator.locks.request(REFRESH_LOCK, fn);
+  }
+  return fn();
+}
+
+/**
+ * Exchange the refresh token for a new pair.
+ *
+ * Refresh tokens rotate: each works once, and the server treats a second use as
+ * theft and ends every session. So refreshes are serialised, within this tab (one
+ * shared promise) and across tabs (a Web Lock). If another tab already refreshed
+ * while we waited, i.e. the access token is no longer the one that was rejected,
+ * we reuse its result instead of replaying the old refresh token.
+ */
+function refreshTokens(rejectedAccessToken: string | null): Promise<boolean> {
+  refreshing ??= withRefreshLock(async () => {
+    if (getAccessToken() !== rejectedAccessToken) return true;
+
     const refresh_token = getRefreshToken();
     if (!refresh_token) return false;
     try {
@@ -55,10 +75,10 @@ function refreshTokens(): Promise<boolean> {
       return true;
     } catch {
       return false;
-    } finally {
-      refreshing = null;
     }
-  })();
+  }).finally(() => {
+    refreshing = null;
+  });
   return refreshing;
 }
 
@@ -82,10 +102,11 @@ async function send(method: string, path: string, { body, anonymous }: RequestOp
 }
 
 async function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
+  const usedToken = opts.anonymous ? null : getAccessToken();
   let res = await send(method, path, opts);
 
   if (res.status === 401 && !opts.anonymous) {
-    if (await refreshTokens()) {
+    if (await refreshTokens(usedToken)) {
       res = await send(method, path, opts);
     } else {
       clearTokens();

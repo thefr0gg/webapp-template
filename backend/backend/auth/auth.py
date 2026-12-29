@@ -20,6 +20,7 @@ from fastapi import HTTPException, Request, status
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -95,15 +96,19 @@ class Auth(BaseModel):
                 detail="Invalid access token",
             ) from None
 
-    def verify_refresh_token(self, token: str) -> RefreshTokenData:
+    def _decode_refresh_token(self, token: str) -> dict:
+        """Check signature, expiry and type only; says nothing about revocation."""
         try:
             payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
         except JWTError:
             raise HTTPException(status_code=401, detail="Invalid refresh token") from None
 
-        if payload.get("type") != "refresh":
+        if payload.get("type") != "refresh" or "jti" not in payload:
             raise HTTPException(status_code=401, detail="Invalid refresh token")
+        return payload
 
+    def verify_refresh_token(self, token: str) -> RefreshTokenData:
+        payload = self._decode_refresh_token(token)
         token_id = payload["jti"]
 
         record = self._get_refresh_token(token_id)
@@ -140,10 +145,21 @@ class Auth(BaseModel):
         self.db.commit()
 
     def rotate_refresh_token(self, old_token: str) -> str:
-        old = self.verify_refresh_token(old_token)
-        self.detect_refresh_token_reuse(old.token_id, old.user_id)
-        self.revoke_refresh_token(old.token_id)
-        return self.create_refresh_token(old.user_id, old.device_id)
+        """
+        Exchange a refresh token for a new one.
+
+        Presenting a token that was already rotated or revoked means it was
+        used twice, so it may have been stolen: every session of that user is
+        revoked and the request is refused.
+        """
+        payload = self._decode_refresh_token(old_token)
+        record = self._get_refresh_token(payload["jti"])
+        if record is None:
+            raise HTTPException(status_code=401, detail="Refresh token revoked")
+
+        self.detect_refresh_token_reuse(record.token_id, record.user_id)
+        self.revoke_refresh_token(record.token_id)
+        return self.create_refresh_token(record.user_id, record.device_id)
 
     def revoke_refresh_token(self, token_id: str) -> None:
         record = self._get_refresh_token(token_id)
@@ -247,7 +263,12 @@ class Auth(BaseModel):
 
     def _save_user(self, user: User) -> None:
         self.db.add(user)
-        self.db.commit()
+        try:
+            self.db.commit()
+        except IntegrityError:
+            # The only unique constraint besides the primary key is the email.
+            self.db.rollback()
+            raise HTTPException(status_code=400, detail="Email already registered") from None
         self.db.refresh(user)
 
     # ----------------

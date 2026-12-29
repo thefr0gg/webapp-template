@@ -127,6 +127,38 @@ describe("401 handling", () => {
     expect(refreshCalls).toHaveLength(1);
   });
 
+  it("does not replay the refresh token if another tab already refreshed", async () => {
+    setTokens({ access_token: "old", refresh_token: "r1" });
+    fetchMock
+      .mockImplementationOnce(async () => {
+        // While this request was in flight, another tab rotated the tokens.
+        setTokens({ access_token: "from-other-tab", refresh_token: "r2" });
+        return jsonResponse({ detail: "expired" }, 401);
+      })
+      .mockImplementationOnce(async () => jsonResponse({ ok: true }));
+
+    await expect(apiClient.get("/me")).resolves.toEqual({ ok: true });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2); // no /auth/refresh call
+    expect(callAt(1).headers.Authorization).toBe("Bearer from-other-tab");
+    expect(getRefreshToken()).toBe("r2");
+  });
+
+  it("refreshes under a cross-tab Web Lock when the browser has one", async () => {
+    const request = vi.fn((_name: string, fn: () => Promise<unknown>) => fn());
+    vi.stubGlobal("navigator", { ...navigator, locks: { request } });
+    setTokens({ access_token: "old", refresh_token: "r1" });
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ detail: "expired" }, 401))
+      .mockResolvedValueOnce(jsonResponse({ access_token: "new", refresh_token: "r2" }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true }));
+
+    await apiClient.get("/me");
+
+    expect(request).toHaveBeenCalledWith("webapp-token-refresh", expect.any(Function));
+    expect(getRefreshToken()).toBe("r2");
+  });
+
   it("clears the session and throws when the refresh fails", async () => {
     setTokens({ access_token: "old", refresh_token: "r1" });
     const cleared = vi.fn();

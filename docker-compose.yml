@@ -36,6 +36,7 @@ services:
       DB_PORT: 5432
       SECRET_KEY: ${SECRET_KEY:-change-me-in-prod}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-0}
     depends_on:
       db:
         condition: service_healthy
@@ -52,6 +53,7 @@ services:
         "--port",
         "8000",
         "--reload",
+        "--no-proxy-headers",
         "--log-config",
         "./uvicorn.ini"
       ]

@@ -202,7 +202,7 @@ Each process runs in its own switchable terminal pane within devp.
 cd backend
 poetry shell
 poetry install  # Install dependencies
-poetry run uvicorn backend.api:api --reload
+poetry run uvicorn backend.api:api --reload --no-proxy-headers
 ```
 
 **Key Backend Modules**:
@@ -366,7 +366,7 @@ cd backend
 docker build -t webapp-backend .
 
 # Run with production settings
-poetry run uvicorn backend.api:api --host 0.0.0.0 --port 8000
+poetry run uvicorn backend.api:api --host 0.0.0.0 --port 8000 --no-proxy-headers
 ```
 
 ### Frontend

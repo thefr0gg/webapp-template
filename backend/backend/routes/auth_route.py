@@ -7,6 +7,7 @@ file: backend/backend/routes/auth_route.py
 
 from backend.auth.auth import Auth
 from backend.auth.dependency import get_auth
+from backend.client_ip import get_client_ip
 from backend.database.tables import User
 
 # Logger
@@ -74,14 +75,12 @@ async def login(
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     access_token = auth.create_access_token(user.id, _user_scopes(user))
-    refresh_token = auth.create_refresh_token(
-        user.id, device_id=request.client.host if request.client else "unknown"
-    )
+    refresh_token = auth.create_refresh_token(user.id, device_id=get_client_ip(request))
 
     auth.log_auth_event(
         user_id=user.id,
         event_type="login",
-        ip=request.client.host if request.client else "unknown",
+        ip=get_client_ip(request),
         user_agent=request.headers.get("user-agent", ""),
     )
 

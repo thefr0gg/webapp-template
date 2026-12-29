@@ -21,6 +21,7 @@ from math import ceil
 from backend.cache import get_cache_manager
 
 # Logger
+from backend.client_ip import get_client_ip
 from backend.logger import logger
 from fastapi import HTTPException
 from starlette.requests import Request
@@ -30,9 +31,7 @@ from starlette.websockets import WebSocket
 
 
 async def default_identifier(request: Request | WebSocket):
-    forwarded = request.headers.get("X-Forwarded-For")
-    ip = forwarded.split(",")[0] if forwarded else request.client.host
-    return ip + ":" + request.scope["path"]
+    return get_client_ip(request) + ":" + request.scope["path"]
 
 
 async def http_default_callback(request: Request, response: Response, pexpire: int):
