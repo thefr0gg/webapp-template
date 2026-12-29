@@ -29,13 +29,13 @@ log = logging.getLogger("rich")
 script_dir = Path(__file__).parent
 
 # Construct the docs path
-docs_path = script_dir.parent / "backend/docs"
+docs_path = script_dir.parent / "docs"
 
 
 def install_libs_packages() -> None:
     """Installs the sphinx-build package"""
     command_process = subprocess.run(
-        "pip install sphinx-autobuild sphinx-book-theme",
+        "pip install sphinx-autobuild sphinx-rtd-theme",
         shell=True,
         stderr=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -83,7 +83,7 @@ def build() -> None:
         build_docs(docs_path=docs_path)
 
     log.info(
-        f"Docs built in: '{docs_path}/_static'"
+        f"Docs built in: '{docs_path}/_build/html'"
     )
 
 

@@ -1,0 +1,25 @@
+[devp]
+version = "0.3.0"
+config-version = "1.2"
+
+[[process]]
+name = "backend"
+command = "poetry run uvicorn backend.api:api --reload --log-config ./uvicorn.ini"
+cwd = "backend"
+autostart = true
+
+[[process]]
+name = "frontend"
+command = "npm run dev"
+cwd = "frontend"
+autostart = true
+
+[[process]]
+name = "build-docs"
+command = "poetry run python scripts/build_backend_docs.py build"
+autostart = false
+
+[[process]]
+name = "serve-docs"
+command = "poetry run python scripts/build_backend_docs.py serve --port 9000"
+autostart = false

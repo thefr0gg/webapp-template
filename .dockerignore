@@ -1,7 +1,7 @@
 **/__pycache__
 **/*.pyc
 **/.venv
-backend/docs
+docs
 **/*.log
 .env
 **/.env

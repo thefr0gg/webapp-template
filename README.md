@@ -1,6 +1,6 @@
 # webapp-template
 
-A modern full-stack web application template with FastAPI backend, React frontend, and integrated development workflow using procmux.
+A modern full-stack web application template with FastAPI backend, React frontend, and integrated development workflow using [devp](https://github.com/thefr0gg/devp).
 
 ## 📋 Table of Contents
 
@@ -19,7 +19,7 @@ A modern full-stack web application template with FastAPI backend, React fronten
 This is a production-ready template for building modern web applications with:
 - **Backend**: FastAPI with authentication, rate limiting, and caching
 - **Frontend**: React with React Router v7 and Tailwind CSS
-- **Process Management**: procmux for easy local development
+- **Process Management**: devp for easy local development
 - **Database**: PostgreSQL support with SQLAlchemy ORM
 
 Perfect for starting new projects quickly with best practices already in place.
@@ -43,8 +43,8 @@ Perfect for starting new projects quickly with best practices already in place.
 - **Type Safety**: TypeScript
 
 ### Development Tools
-- **Process Manager**: procmux - TUI for managing multiple processes
-- **Documentation**: Sphinx with Book Theme
+- **Process Manager**: [devp](https://github.com/thefr0gg/devp) - TOML-configured TUI for managing multiple processes
+- **Documentation**: Sphinx with the Read the Docs theme
 - **Package Manager**: Poetry (backend), npm (frontend)
 
 ## 📁 Project Structure
@@ -77,7 +77,6 @@ webapp-template/
 │   │   │   ├── __init__.py
 │   │   │   └── home_route.py
 │   │   └── encrypt/                 # Encryption utilities
-│   ├── docs/                        # Sphinx documentation
 │   ├── tests/                       # Backend tests
 │   ├── uvicorn.ini                  # Uvicorn configuration
 │   └── pyproject.toml              # Poetry dependencies
@@ -96,9 +95,10 @@ webapp-template/
 │   ├── vite.config.ts
 │   ├── Dockerfile
 │   └── README.md
+├── docs/                            # Sphinx documentation (Read the Docs theme)
 ├── scripts/                         # Utility scripts
 │   └── build_backend_docs.py
-├── procmux.yaml                    # Process manager configuration
+├── devp.toml                       # Process manager configuration
 ├── README.md                       # This file
 └── .gitignore
 
@@ -133,14 +133,9 @@ poetry install
 cd ..
 ```
 
-4. **Install procmux**:
+4. **Install devp**:
 ```bash
-# Using pip
-pip install procmux
-
-# Or using brew (on macOS)
-brew tap napisani/procmux
-brew install procmux
+pipx install git+https://github.com/thefr0gg/devp
 ```
 
 ## 🚀 Quick Start
@@ -157,19 +152,19 @@ This starts Postgres, the backend (with `--reload`), and the frontend together:
 - **Frontend**: http://localhost:3000
 - **Postgres**: localhost:5432
 
-### Option B: procmux (local dev, faster iteration)
+### Option B: devp (local dev, faster iteration)
 
 ### 1. Start Development Environment
 
 ```bash
-procmux --config procmux.yaml
+devp
 ```
 
 This opens a **TUI (Terminal User Interface)** with multiple terminal panes for each process:
 - **Backend**: FastAPI on `http://localhost:8000` 
 - **Frontend**: React development server on `http://localhost:5173`
 
-Each process runs in its own switchable terminal pane within procmux.
+Each process runs in its own switchable terminal pane within devp.
 
 ### 2. Access the Application
 
@@ -177,7 +172,7 @@ Each process runs in its own switchable terminal pane within procmux.
 - **Backend API**: http://localhost:8000
 - **API Documentation**: http://localhost:8000/docs (Swagger UI)
 
-### 3. Control Processes in procmux
+### 3. Control Processes in devp
 
 **Keyboard Shortcuts**:
 - `↑/↓` or `j/k`: Navigate between processes in the sidebar
@@ -187,14 +182,14 @@ Each process runs in its own switchable terminal pane within procmux.
 - `/`: Search/filter processes by name
 - `c-w`: Switch focus between process list and terminal
 - `?`: Show help and all keybindings
-- `q`: Quit procmux
+- `q`: Quit devp
 
 **Mouse Support**: Click on processes to select, and click on the terminal pane to interact with it
 
 ### 3. Stop Development Environment
 
 ```bash
-# Press 'q' in the procmux window to quit
+# Press 'q' in the devp window to quit
 ```
 
 ## 💻 Development
@@ -417,7 +412,7 @@ poetry run python scripts/build_backend_docs.py build
 poetry run python scripts/build_backend_docs.py serve --port 9000
 ```
 
-Then visit `http://localhost:9000` to view the docs.
+The built HTML is in `docs/_build/html`. Then visit `http://localhost:9000` to view the docs.
 
 ### API Documentation
 
@@ -476,13 +471,11 @@ This project is provided as a template. Customize the license as needed.
 - Clear npm cache: `npm cache clean --force`
 - Reinstall dependencies: `cd frontend && rm -rf node_modules && npm install`
 
-### procmux not working
-- Install via pip: `pip install procmux` or brew: `brew install procmux`
-- Check `procmux.yaml` syntax and file exists
-- Verify `procs` section is defined in config
-- Run with default config: `procmux` (looks for `procmux.yaml` in current directory)
-- Check process logs in the terminal pane for errors
-- Ensure commands work individually before adding to procmux
+### devp not working
+- Install it: `pipx install git+https://github.com/thefr0gg/devp`
+- Check `devp.toml` syntax; devp prints where the problem is
+- Run from the repo root (devp also finds `devp.toml` in parent directories)
+- Ensure commands work individually before adding them to `devp.toml`
 
 ### Database connection issues
 - Ensure PostgreSQL is running
