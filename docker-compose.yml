@@ -1,3 +1,7 @@
+# `cp .env.example .env` is optional: every variable below has a working default.
+# VITE_* values are baked into the frontend at build time, so changing them
+# needs `docker compose up --build`.
+
 services:
   db:
     image: postgres:16-alpine
@@ -14,7 +18,7 @@ services:
       timeout: 5s
       retries: 10
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432" # local access only
 
   backend:
     build:
@@ -22,17 +26,23 @@ services:
       dockerfile: backend/Dockerfile
     restart: unless-stopped
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
+      DB_USER: ${DB_USER:-webapp}
+      DB_PASSWORD: ${DB_PASSWORD:-webapp}
+      DB_NAME: ${DB_NAME:-webapp}
       DB_HOST: db
       DB_PORT: 5432
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-prod}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "8000:8000"
     volumes:
-      - ./backend/backend:/app/backend
+      - ./backend/backend:/app/backend # dev: code changes reload the server
     command:
       [
         "uvicorn",
@@ -50,11 +60,14 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_APP_NAME: ${VITE_APP_NAME:-webapp-template}
+        VITE_APP_VERSION: ${VITE_APP_VERSION:-1.0.0}
     restart: unless-stopped
-    env_file:
-      - .env
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "3000:3000"
 

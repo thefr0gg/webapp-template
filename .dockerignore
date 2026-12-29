@@ -2,10 +2,13 @@
 **/*.pyc
 **/.venv
 docs
+**/tests
 **/*.log
 .env
 **/.env
+**/.env.local
 **/node_modules
+**/coverage
 frontend/build
 frontend/.react-router
 .git

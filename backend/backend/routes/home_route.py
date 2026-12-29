@@ -11,3 +11,12 @@ home_router = APIRouter(prefix="/api/v1", tags=["home"])
 @home_router.get("/", dependencies=[Depends(RateLimiter(times=10, seconds=5))] ,response_class=ORJSONResponse, status_code=200)
 async def home():
     return ORJSONResponse({"status_code": 200})
+
+
+health_router = APIRouter()
+
+
+@health_router.get("/health", include_in_schema=False)
+async def health():
+    """Liveness probe for Docker/Kubernetes. Not rate limited."""
+    return {"status": "ok"}

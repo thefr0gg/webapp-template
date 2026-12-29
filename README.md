@@ -143,14 +143,16 @@ pipx install git+https://github.com/thefr0gg/devp
 ### Option A: Docker Compose (whole stack, no local Python/Node setup needed)
 
 ```bash
-cp .env.example .env   # adjust values as needed
+cp .env.example .env   # optional: every variable has a working default
 docker compose up --build
 ```
 
 This starts Postgres, the backend (with `--reload`), and the frontend together:
 - **Backend**: http://localhost:8000 (`/docs` for Swagger UI)
 - **Frontend**: http://localhost:3000
-- **Postgres**: localhost:5432
+- **Postgres**: localhost:5432 (bound to 127.0.0.1 only)
+
+All three services have health checks, and the backend and frontend run as non-root users. `VITE_*` values are baked into the frontend at build time, so re-run with `--build` after changing them. Set a real `SECRET_KEY` in `.env` before deploying.
 
 ### Option B: devp (local dev, faster iteration)
 
@@ -424,16 +426,22 @@ FastAPI automatically generates interactive documentation:
 
 ### Backend Tests
 
+Runs against an in-memory SQLite database, so no Postgres or running server is needed.
+
 ```bash
-cd backend
-poetry run pytest tests/
+poetry install          # from the repo root (installs the dev group too)
+poetry run pytest
 ```
 
 ### Frontend Tests
 
+Vitest + Testing Library (jsdom).
+
 ```bash
 cd frontend
-npm run test
+npm test                # single run
+npm run test:watch
+npm run test:coverage
 ```
 
 ## 📝 Best Practices
