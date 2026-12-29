@@ -105,7 +105,7 @@ export default tseslint.config(
 
   // The shared components are where raw elements and styling live.
   {
-    files: ["app/components/common.tsx"],
+    files: ["app/components/common.tsx", "app/components/ui/**"],
     rules: { "react/forbid-elements": "off" },
   },
 

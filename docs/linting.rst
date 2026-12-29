@@ -61,7 +61,8 @@ ESLint 9 (flat config in ``frontend/eslint.config.js``) with
 ``typescript-eslint``, ``react``, ``react-hooks`` and ``jsx-a11y``; Prettier
 owns formatting (``.prettierrc.json``). On top of the standard rules, the
 config turns the :doc:`design-language` into checks: palette, contrast, inline
-styles, raw buttons, icon libraries.
+styles, raw buttons (allowed only in ``common.tsx`` and ``components/ui/``), icon
+libraries.
 
 When a design rule blocks something legitimate, change the design language
 page and the rule together rather than adding an ``eslint-disable``.

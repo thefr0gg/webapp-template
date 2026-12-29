@@ -5,8 +5,10 @@
 import { Activity, Users, Zap } from "lucide-react";
 import { useState } from "react";
 import type { Route } from "./+types/dashboard";
+import { useAuth } from "~/lib/auth";
 import { useAuthRequired } from "~/lib/hooks";
 import { Card, Loader, Button, Input, Alert } from "~/components/common";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog";
 import { UserService } from "~/services/user.service";
 import { formatError } from "~/lib/utils";
 
@@ -25,11 +27,13 @@ const PLACEHOLDER_STATS = [
 
 export default function DashboardPage() {
   const { user, isChecking } = useAuthRequired();
+  const { updateUser } = useAuth();
 
   // `null` until the user edits the field; until then show the saved email.
   const [draftEmail, setDraftEmail] = useState<string | null>(null);
   const email = draftEmail ?? user?.email ?? "";
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -41,18 +45,27 @@ export default function DashboardPage() {
     );
   }
 
-  const handleSaveEmail = async (e: React.FormEvent) => {
+  const unchanged = email === user.email;
+
+  // Submitting the form only asks for confirmation; the save happens on confirm.
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!unchanged) setConfirmOpen(true);
+  };
+
+  const handleConfirm = async () => {
     setIsSaving(true);
     setSaveMessage(null);
     setSaveError(null);
     try {
-      await UserService.updateUser(user.id, { email });
+      updateUser(await UserService.updateUser(user.id, { email }));
+      setDraftEmail(null);
       setSaveMessage("Profile updated.");
     } catch (error) {
       setSaveError(formatError(error));
     } finally {
       setIsSaving(false);
+      setConfirmOpen(false);
     }
   };
 
@@ -92,7 +105,7 @@ export default function DashboardPage() {
           </Alert>
         )}
 
-        <form onSubmit={handleSaveEmail} className="flex flex-col sm:flex-row gap-3 sm:items-end">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 sm:items-end">
           <div className="flex-1">
             <Input
               label="Email"
@@ -102,11 +115,26 @@ export default function DashboardPage() {
               required
             />
           </div>
-          <Button type="submit" isLoading={isSaving}>
+          <Button type="submit" disabled={unchanged}>
             Save
           </Button>
         </form>
       </Card>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Change your email?"
+        description={
+          <>
+            You&apos;ll sign in with <span className="font-medium text-gray-900">{email}</span> from
+            now on.
+          </>
+        }
+        confirmLabel="Change email"
+        onConfirm={handleConfirm}
+        isLoading={isSaving}
+      />
     </div>
   );
 }

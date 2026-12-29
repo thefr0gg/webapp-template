@@ -182,6 +182,39 @@ Use the shared components in ``~/components/common``:
 Rules: do not hand-style a ``<button>`` (use ``Button``); do not build a second
 "card" or "alert". Extend the component instead.
 
+Overlays and complex widgets (shadcn/ui)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Anything with hard accessibility behaviour (dialogs, menus, selects, tooltips,
+tabs, toasts) comes from `shadcn/ui <https://ui.shadcn.com>`_ rather than being
+hand-rolled. These live in ``frontend/app/components/ui/`` and are built on the
+``radix-ui`` primitives, which supply focus trapping, focus return, Escape to
+close, scroll locking and ARIA.
+
+* **Adopt only when needed.** The basics stay in ``common.tsx``; add a shadcn
+  component when you first need one, not the whole set up front.
+* **One palette.** shadcn components are restyled to this page's tokens
+  (``bg-white``, ``text-gray-600``, ``primary-*``), not shadcn's CSS-variable
+  theme. ``components.json`` has ``cssVariables: false`` so ``npx shadcn add``
+  generates the same thing.
+* **Use our primitives inside them.** Buttons in a dialog are our ``Button``,
+  not a raw ``<button>``. Raw elements are only allowed in ``common.tsx`` and
+  ``components/ui/``.
+* **Review what the CLI generates.** Replace colours outside the palette and
+  anything that breaks the rules on this page; ``npm run lint`` will tell you.
+
+Dialogs
+   ``Dialog`` for anything modal; ``ConfirmDialog`` for "are you sure?". Always
+   a ``DialogTitle`` (it labels the dialog) and, when useful, a
+   ``DialogDescription``. Surface ``rounded-xl border border-gray-200 bg-white
+   shadow-xl`` on a ``bg-gray-900/50`` overlay, ``max-w-md``. Footer: secondary
+   "Cancel" then the primary action, right-aligned (stacked on mobile). The
+   confirm button names the action ("Change email", not "OK"); use ``danger``
+   only for destructive actions. Closes with Escape, the X, Cancel or an overlay
+   click, and focus returns to what opened it. Use a dialog to confirm
+   consequential changes (such as the address you sign in with), not for routine
+   messages: use an ``Alert`` for those.
+
 States and motion
 -----------------
 
