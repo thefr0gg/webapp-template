@@ -5,6 +5,7 @@ Centralized application settings, loaded from environment variables / .env.
 file: backend/backend/settings.py
 """
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,8 +28,9 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: str = "http://localhost:5173"
 
-    # Cookies
-    cookie_secure: bool = False
+    # Reverse proxies in front of the API that append to X-Forwarded-For.
+    # 0 (default): ignore the header entirely, since any client can forge it.
+    trusted_proxy_count: int = Field(default=0, ge=0)
 
     # Logging
     enable_file_logging: bool = False

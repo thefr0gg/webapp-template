@@ -2,12 +2,45 @@
  * Common UI Components
  */
 
+import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from "lucide-react";
+import { useId } from "react";
+import { Link, type LinkProps } from "react-router";
 import { cn } from "../lib/utils";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "danger";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
+}
+
+const BUTTON_BASE =
+  "focus-ring font-medium rounded-lg transition-colors duration-200 inline-flex items-center justify-center";
+
+const BUTTON_VARIANTS = {
+  primary: "bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-400",
+  secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200 disabled:bg-gray-400",
+  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-gray-400",
+};
+
+const BUTTON_SIZES = {
+  sm: "px-3 py-1.5 text-sm",
+  md: "px-4 py-2 text-base",
+  lg: "px-6 py-3 text-lg",
+};
+
+/** A react-router <Link> that looks like a Button (avoids nesting a button in a link). */
+export function ButtonLink({
+  variant = "primary",
+  size = "md",
+  className,
+  ...props
+}: LinkProps & Pick<ButtonProps, "variant" | "size">) {
+  return (
+    <Link
+      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className)}
+      {...props}
+    />
+  );
 }
 
 export function Button({
@@ -19,27 +52,12 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const baseStyles =
-    "font-medium rounded-lg transition-colors duration-200 inline-flex items-center justify-center";
-
-  const variantStyles = {
-    primary: "bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-400",
-    secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200 disabled:bg-gray-400",
-    danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-gray-400",
-  };
-
-  const sizeStyles = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-4 py-2 text-base",
-    lg: "px-6 py-3 text-lg",
-  };
-
   return (
     <button
       className={cn(
-        baseStyles,
-        variantStyles[variant],
-        sizeStyles[size],
+        BUTTON_BASE,
+        BUTTON_VARIANTS[variant],
+        BUTTON_SIZES[size],
         isLoading && "opacity-50 cursor-not-allowed",
         className
       )}
@@ -48,26 +66,7 @@ export function Button({
     >
       {isLoading ? (
         <>
-          <svg
-            className="animate-spin -ml-1 mr-2 h-4 w-4"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
+          <Spinner className="-ml-1 mr-2 h-4 w-4" />
           Loading...
         </>
       ) : (
@@ -83,15 +82,13 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export function Input({ label, error, className, id, ...props }: InputProps) {
-  const inputId = id || `input-${Math.random()}`;
+  const generatedId = useId();
+  const inputId = id || generatedId;
 
   return (
     <div className="w-full">
       {label && (
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-medium text-gray-700 mb-1"
-        >
+        <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
           {label}
         </label>
       )}
@@ -137,12 +134,16 @@ export function Alert({ type = "info", className, children, ...props }: AlertPro
     info: "bg-blue-50 border-blue-200 text-blue-800",
   };
 
+  const Icon = { success: CheckCircle2, error: XCircle, warning: AlertTriangle, info: Info }[type];
+
   return (
     <div
-      className={cn("border rounded-lg p-4", typeStyles[type], className)}
+      role={type === "error" ? "alert" : "status"}
+      className={cn("flex items-start gap-3 border rounded-lg p-4", typeStyles[type], className)}
       {...props}
     >
-      {children}
+      <Icon className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+      <div>{children}</div>
     </div>
   );
 }
@@ -158,26 +159,9 @@ export function Loader({ size = "md" }: LoaderProps) {
     lg: "h-12 w-12",
   };
 
-  return (
-    <svg
-      className={cn("animate-spin text-primary-600", sizeClasses[size])}
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-      />
-    </svg>
-  );
+  return <Spinner className={cn("text-primary-600", sizeClasses[size])} />;
+}
+
+function Spinner({ className }: { className?: string }) {
+  return <Loader2 className={cn("animate-spin", className)} aria-hidden="true" />;
 }

@@ -6,9 +6,9 @@ file: backend/backend/database/tables/refresh_token.py
 """
 
 import uuid
+from datetime import UTC, datetime
 
-from datetime import datetime, timezone
-
+from backend.database.tables.base import Base
 from sqlalchemy import (
     Boolean,
     DateTime,
@@ -16,8 +16,6 @@ from sqlalchemy import (
     String,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
-from backend.database.tables.base import Base
 
 
 class RefreshToken(Base):
@@ -34,5 +32,5 @@ class RefreshToken(Base):
     revoked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )

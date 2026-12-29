@@ -1,11 +1,11 @@
-from .base import Base
-from .user import User
-from .refresh_token import RefreshToken
 from .auth_log import AuthLog
+from .base import Base
+from .refresh_token import RefreshToken
+from .user import User
 
 __all__ = [
-    "Base",
-    "User",
-    "RefreshToken",
     "AuthLog",
+    "Base",
+    "RefreshToken",
+    "User",
 ]

@@ -5,17 +5,17 @@ This file contains models used in the Auth class.
 file: backend/backend/auth/models.py
 """
 
-from typing import List
-from pydantic import BaseModel 
-
 from datetime import (
     datetime,
 )
 
+from pydantic import BaseModel
+
+
 class TokenPayload(BaseModel):
     sub: str
     exp: datetime
-    scopes: List[str] = []
+    scopes: list[str] = []
     jti: str
 
 

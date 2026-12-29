@@ -7,10 +7,10 @@ import { useNavigate, Link } from "react-router";
 import type { Route } from "./+types/login";
 import { Button, Input, Alert } from "../components/common";
 import { useForm } from "../lib/hooks";
-import { AuthService } from "../services/auth.service";
+import { useAuth } from "../lib/auth";
 import { formatError } from "../lib/utils";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_args: Route.MetaArgs) {
   return [
     { title: "Login - webapp-template" },
     { name: "description", content: "Login to your account" },
@@ -24,6 +24,7 @@ interface LoginData {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<LoginData>(
@@ -35,7 +36,7 @@ export default function LoginPage() {
       setServerError(null);
 
       try {
-        await AuthService.login(values);
+        await login(values);
         navigate("/dashboard");
       } catch (error) {
         setServerError(formatError(error));
@@ -48,9 +49,7 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-600 to-primary-800 items-center justify-center p-12">
         <div className="max-w-md text-white">
           <h2 className="text-3xl font-bold mb-4">Welcome back</h2>
-          <p className="text-primary-100 text-lg">
-            Sign in to pick up right where you left off.
-          </p>
+          <p className="text-primary-100 text-lg">Sign in to pick up right where you left off.</p>
         </div>
       </div>
 
@@ -73,7 +72,6 @@ export default function LoginPage() {
               placeholder="you@example.com"
               value={form.values.email}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 
@@ -84,7 +82,6 @@ export default function LoginPage() {
               placeholder="••••••••"
               value={form.values.password}
               onChange={form.handleChange}
-              onBlur={form.handleBlur}
               required
             />
 
@@ -94,8 +91,11 @@ export default function LoginPage() {
           </form>
 
           <p className="text-center text-sm text-gray-600 mt-6">
-            Don't have an account?{" "}
-            <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/register"
+              className="focus-ring rounded text-primary-600 hover:text-primary-700 font-medium"
+            >
               Create one
             </Link>
           </p>
