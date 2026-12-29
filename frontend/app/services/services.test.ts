@@ -13,7 +13,10 @@ beforeEach(() => {
 
 const last = () => {
   const [url, init] = fetchMock.mock.calls.at(-1)!;
-  return { path: (url as string).replace(/^https?:\/\/[^/]+/, ""), init: init as RequestInit & { headers: Record<string, string> } };
+  return {
+    path: (url as string).replace(/^https?:\/\/[^/]+/, ""),
+    init: init as RequestInit & { headers: Record<string, string> },
+  };
 };
 
 describe("AuthService", () => {

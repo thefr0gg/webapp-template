@@ -12,7 +12,11 @@ beforeEach(() => {
 
 const callAt = (i: number) => {
   const [url, init] = fetchMock.mock.calls[i];
-  return { url: url as string, init: init as RequestInit, headers: (init.headers ?? {}) as Record<string, string> };
+  return {
+    url: url as string,
+    init: init as RequestInit,
+    headers: (init.headers ?? {}) as Record<string, string>,
+  };
 };
 
 describe("requests", () => {
@@ -102,15 +106,24 @@ describe("401 handling", () => {
   it("shares one refresh between concurrent requests", async () => {
     setTokens({ access_token: "old", refresh_token: "r1" });
     fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
-      if (url.endsWith("/auth/refresh")) return jsonResponse({ access_token: "new", refresh_token: "r2" });
+      if (url.endsWith("/auth/refresh"))
+        return jsonResponse({ access_token: "new", refresh_token: "r2" });
       const auth = (init.headers as Record<string, string>)?.Authorization;
-      return auth === "Bearer new" ? jsonResponse({ ok: true }) : jsonResponse({ detail: "expired" }, 401);
+      return auth === "Bearer new"
+        ? jsonResponse({ ok: true })
+        : jsonResponse({ detail: "expired" }, 401);
     });
 
-    const results = await Promise.all([apiClient.get("/a"), apiClient.get("/b"), apiClient.get("/c")]);
+    const results = await Promise.all([
+      apiClient.get("/a"),
+      apiClient.get("/b"),
+      apiClient.get("/c"),
+    ]);
 
     expect(results).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
-    const refreshCalls = fetchMock.mock.calls.filter(([u]) => (u as string).endsWith("/auth/refresh"));
+    const refreshCalls = fetchMock.mock.calls.filter(([u]) =>
+      (u as string).endsWith("/auth/refresh")
+    );
     expect(refreshCalls).toHaveLength(1);
   });
 

@@ -22,7 +22,13 @@ describe("LoginPage", () => {
 
   it("signs in and goes to the dashboard", async () => {
     fetchMock.mockImplementation(async () =>
-      jsonResponse({ access_token: "a", refresh_token: "r", token_type: "bearer", expires_in: 900, user: USER })
+      jsonResponse({
+        access_token: "a",
+        refresh_token: "r",
+        token_type: "bearer",
+        expires_in: 900,
+        user: USER,
+      })
     );
     renderApp(<LoginPage />, { path: "/login" });
 
@@ -38,7 +44,9 @@ describe("LoginPage", () => {
   });
 
   it("shows the server's error and stays on the page", async () => {
-    fetchMock.mockImplementation(async () => jsonResponse({ detail: "Invalid email or password" }, 401));
+    fetchMock.mockImplementation(async () =>
+      jsonResponse({ detail: "Invalid email or password" }, 401)
+    );
     renderApp(<LoginPage />, { path: "/login" });
 
     await fill("me@example.com", "wrong");
@@ -51,7 +59,9 @@ describe("LoginPage", () => {
 
   it("clears the previous error on the next attempt", async () => {
     fetchMock
-      .mockImplementationOnce(async () => jsonResponse({ detail: "Invalid email or password" }, 401))
+      .mockImplementationOnce(async () =>
+        jsonResponse({ detail: "Invalid email or password" }, 401)
+      )
       .mockImplementationOnce(
         async () =>
           new Promise(() => {

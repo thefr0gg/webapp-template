@@ -33,10 +33,39 @@ cachetools = "^5.3.2"
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3.0"
 httpx = "^0.28.1"
+ruff = "^0.15"
 
 [tool.pytest.ini_options]
 pythonpath = ["backend"]
 testpaths = ["backend/tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # import sorting
+    "B",       # bugbear: likely bugs
+    "UP",      # pyupgrade
+    "S",       # bandit: security
+    "SIM",     # simplifications
+    "C4",      # comprehensions
+    "RUF",     # ruff-specific
+]
+ignore = [
+    "B008",    # FastAPI uses Depends(...) in argument defaults
+    "E501",    # line length is owned by `ruff format`; long log f-strings are fine
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**" = ["S101", "S105", "S106"]  # asserts and throwaway passwords are fine in tests
+"scripts/**" = ["S603"]  # fixed argv lists, no shell, no user-controlled command
+"backend/backend/settings.py" = ["S105"]  # dev defaults, overridden by env vars
+"backend/backend/route_models/auth.py" = ["S105"]  # token_type="bearer" is not a secret
 
 [build-system]
 requires = ["poetry-core"]

@@ -26,7 +26,10 @@ async function parseError(res: Response): Promise<ApiError> {
     if (typeof body?.detail === "string") {
       message = body.detail;
     } else if (Array.isArray(body?.detail)) {
-      message = body.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(". ");
+      message = body.detail
+        .map((d: { msg?: string }) => d.msg)
+        .filter(Boolean)
+        .join(". ");
     }
   } catch {
     // body was not JSON

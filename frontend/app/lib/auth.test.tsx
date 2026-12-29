@@ -4,15 +4,24 @@ import { clearTokens, getAccessToken, getRefreshToken } from "./tokens";
 import { USER, jsonResponse, signedIn } from "~/test/helpers";
 
 const fetchMock = vi.fn();
-const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
-const tokenResponse = { access_token: "a2", refresh_token: "r2", token_type: "bearer", expires_in: 900, user: USER };
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <AuthProvider>{children}</AuthProvider>
+);
+const tokenResponse = {
+  access_token: "a2",
+  refresh_token: "r2",
+  token_type: "bearer",
+  expires_in: 900,
+  user: USER,
+};
 
 beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
 
-const urls = () => fetchMock.mock.calls.map(([u]) => (u as string).replace(/^https?:\/\/[^/]+/, ""));
+const urls = () =>
+  fetchMock.mock.calls.map(([u]) => (u as string).replace(/^https?:\/\/[^/]+/, ""));
 
 describe("AuthProvider", () => {
   it("is anonymous without stored tokens and makes no request", async () => {
@@ -51,17 +60,22 @@ describe("AuthProvider", () => {
     expect(result.current.user).toEqual(USER);
     expect(getAccessToken()).toBe("a2");
     expect(getRefreshToken()).toBe("r2");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ email: USER.email, password: "pw" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      email: USER.email,
+      password: "pw",
+    });
   });
 
   it("failed login leaves the user signed out and rethrows", async () => {
-    fetchMock.mockImplementation(async () => jsonResponse({ detail: "Invalid email or password" }, 401));
+    fetchMock.mockImplementation(async () =>
+      jsonResponse({ detail: "Invalid email or password" }, 401)
+    );
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe("anonymous"));
 
-    await expect(act(() => result.current.login({ email: "a@b.co", password: "x" }))).rejects.toThrow(
-      "Invalid email or password"
-    );
+    await expect(
+      act(() => result.current.login({ email: "a@b.co", password: "x" }))
+    ).rejects.toThrow("Invalid email or password");
     expect(result.current.status).toBe("anonymous");
     expect(getAccessToken()).toBeNull();
   });

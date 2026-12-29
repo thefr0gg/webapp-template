@@ -1,7 +1,6 @@
-
 # Routes
-from .home_route import home_router, health_router
 from .auth_route import auth_router
+from .home_route import health_router, home_router
 from .user_route import user_router
 
 routes = [

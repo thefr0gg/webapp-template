@@ -4,20 +4,11 @@ External cache manager for handling in-memory caching operations.
 file: backend/backend/cache/cache_manager.py
 """
 
-import threading
 import logging
+import threading
+from typing import Any
 
-from typing import (
-    Any,
-    Optional,
-    Type,
-    Dict
-)
-from cachetools import (
-    TTLCache,
-    LRUCache,
-    Cache
-)
+from cachetools import Cache, LRUCache, TTLCache
 
 # Setup logger
 logger = logging.getLogger(__name__)
@@ -28,17 +19,13 @@ class CacheManager:
     Centralized cache manager for handling different cache types.
     Thread-safe wrapper around cachetools caches.
     """
-    
+
     def __init__(
-        self,
-        cache_type: Type[Cache] = TTLCache,
-        max_size: int = 1000,
-        ttl: int = 3600,
-        **kwargs
+        self, cache_type: type[Cache] = TTLCache, max_size: int = 1000, ttl: int = 3600, **kwargs
     ):
         """
         Initialize the cache manager.
-        
+
         Args:
             cache_type: Type of cache to use (TTLCache, LRUCache, etc.)
             max_size: Maximum number of items in cache
@@ -49,10 +36,12 @@ class CacheManager:
         self.max_size = max_size
         self.ttl = ttl
         self.lock = threading.RLock()
-        self.cache: Optional[Cache] = None
+        self.cache: Cache | None = None
         self._init_cache(**kwargs)
-        logger.info(f"CacheManager initialized: type={cache_type.__name__}, max_size={max_size}, ttl={ttl}s")
-    
+        logger.info(
+            f"CacheManager initialized: type={cache_type.__name__}, max_size={max_size}, ttl={ttl}s"
+        )
+
     def _init_cache(self, **kwargs):
         """Initialize the cache with appropriate parameters."""
         try:
@@ -67,16 +56,16 @@ class CacheManager:
                 self.cache = self.cache_type(maxsize=self.max_size, **kwargs)
                 logger.debug(f"{self.cache_type.__name__} created with maxsize={self.max_size}")
         except Exception as e:
-            logger.error(f"Failed to initialize cache: {str(e)}", exc_info=True)
-            raise Exception(f"Failed to initialize cache: {str(e)}")
-    
-    def get(self, key: str) -> Optional[Any]:
+            logger.error(f"Failed to initialize cache: {e!s}", exc_info=True)
+            raise RuntimeError(f"Failed to initialize cache: {e!s}") from e
+
+    def get(self, key: str) -> Any | None:
         """
         Retrieve a value from the cache.
-        
+
         Args:
             key: Cache key
-            
+
         Returns:
             Cached value or None if not found
         """
@@ -87,51 +76,55 @@ class CacheManager:
             else:
                 logger.debug(f"Cache MISS: key={key}")
             return value
-    
+
     def set(self, key: str, value: Any) -> None:
         """
         Store a value in the cache.
-        
+
         Args:
             key: Cache key
             value: Value to store
         """
         with self.lock:
             self.cache[key] = value
-            logger.debug(f"Cache SET: key={key}, value_type={type(value).__name__}, cache_size={len(self.cache)}/{self.max_size}")
-    
+            logger.debug(
+                f"Cache SET: key={key}, value_type={type(value).__name__}, cache_size={len(self.cache)}/{self.max_size}"
+            )
+
     def delete(self, key: str) -> bool:
         """
         Delete a value from the cache.
-        
+
         Args:
             key: Cache key
-            
+
         Returns:
             True if key existed, False otherwise
         """
         with self.lock:
             if key in self.cache:
                 del self.cache[key]
-                logger.debug(f"Cache DELETE: key={key}, cache_size={len(self.cache)}/{self.max_size}")
+                logger.debug(
+                    f"Cache DELETE: key={key}, cache_size={len(self.cache)}/{self.max_size}"
+                )
                 return True
             logger.debug(f"Cache DELETE FAILED: key={key} not found")
             return False
-    
+
     def clear(self) -> None:
         """Clear all entries from the cache."""
         with self.lock:
             size_before = len(self.cache)
             self.cache.clear()
             logger.info(f"Cache CLEARED: removed {size_before} entries")
-    
+
     def exists(self, key: str) -> bool:
         """
         Check if a key exists in the cache.
-        
+
         Args:
             key: Cache key
-            
+
         Returns:
             True if key exists, False otherwise
         """
@@ -139,34 +132,36 @@ class CacheManager:
             exists = key in self.cache
             logger.debug(f"Cache EXISTS: key={key}, exists={exists}")
             return exists
-    
+
     def get_or_set(self, key: str, default: Any) -> Any:
         """
         Get value from cache or set default if not found.
-        
+
         Args:
             key: Cache key
             default: Default value to set if key not found
-            
+
         Returns:
             Cached value or default value
         """
         with self.lock:
             if key not in self.cache:
                 self.cache[key] = default
-                logger.debug(f"Cache GET_OR_SET: key={key} not found, setting default, cache_size={len(self.cache)}/{self.max_size}")
+                logger.debug(
+                    f"Cache GET_OR_SET: key={key} not found, setting default, cache_size={len(self.cache)}/{self.max_size}"
+                )
             else:
                 logger.debug(f"Cache GET_OR_SET: key={key} found")
             return self.cache[key]
-    
+
     def increment(self, key: str, amount: int = 1) -> int:
         """
         Increment a numeric value in the cache.
-        
+
         Args:
             key: Cache key
             amount: Amount to increment by (default: 1)
-            
+
         Returns:
             New value after increment
         """
@@ -174,17 +169,19 @@ class CacheManager:
             current = self.cache.get(key, 0)
             new_value = current + amount
             self.cache[key] = new_value
-            logger.debug(f"Cache INCREMENT: key={key}, old_value={current}, new_value={new_value}, amount={amount}")
+            logger.debug(
+                f"Cache INCREMENT: key={key}, old_value={current}, new_value={new_value}, amount={amount}"
+            )
             return new_value
-    
+
     def decrement(self, key: str, amount: int = 1) -> int:
         """
         Decrement a numeric value in the cache.
-        
+
         Args:
             key: Cache key
             amount: Amount to decrement by (default: 1)
-            
+
         Returns:
             New value after decrement
         """
@@ -192,13 +189,15 @@ class CacheManager:
             current = self.cache.get(key, 0)
             new_value = current - amount
             self.cache[key] = new_value
-            logger.debug(f"Cache DECREMENT: key={key}, old_value={current}, new_value={new_value}, amount={amount}")
+            logger.debug(
+                f"Cache DECREMENT: key={key}, old_value={current}, new_value={new_value}, amount={amount}"
+            )
             return new_value
-    
+
     def get_size(self) -> int:
         """
         Get the number of items currently in cache.
-        
+
         Returns:
             Number of cached items
         """
@@ -206,11 +205,11 @@ class CacheManager:
             size = len(self.cache)
             logger.debug(f"Cache SIZE: {size}/{self.max_size}")
             return size
-    
+
     def is_empty(self) -> bool:
         """
         Check if cache is empty.
-        
+
         Returns:
             True if cache is empty, False otherwise
         """
@@ -218,11 +217,11 @@ class CacheManager:
             empty = len(self.cache) == 0
             logger.debug(f"Cache IS_EMPTY: {empty}")
             return empty
-    
+
     def get_all_keys(self) -> list:
         """
         Get all keys in the cache.
-        
+
         Returns:
             List of all cache keys
         """
@@ -230,7 +229,7 @@ class CacheManager:
             keys = list(self.cache.keys())
             logger.debug(f"Cache GET_ALL_KEYS: {len(keys)} keys found")
             return keys
-    
+
     def close(self) -> None:
         """Close/cleanup the cache."""
         with self.lock:
@@ -242,16 +241,16 @@ class CacheManager:
 
 
 # Global cache manager instance
-_cache_manager: Optional[CacheManager] = None
+_cache_manager: CacheManager | None = None
 
 
 def get_cache_manager() -> CacheManager:
     """
     Get the global cache manager instance.
-    
+
     Returns:
         The initialized cache manager
-        
+
     Raises:
         RuntimeError: If cache manager hasn't been initialized
     """
@@ -263,31 +262,25 @@ def get_cache_manager() -> CacheManager:
 
 
 def init_cache_manager(
-    cache_type: Type[Cache] = TTLCache,
-    max_size: int = 1000,
-    ttl: int = 3600,
-    **kwargs
+    cache_type: type[Cache] = TTLCache, max_size: int = 1000, ttl: int = 3600, **kwargs
 ) -> CacheManager:
     """
     Initialize the global cache manager.
-    
+
     Args:
         cache_type: Type of cache to use
         max_size: Maximum number of items in cache
         ttl: Time-to-live in seconds
         **kwargs: Additional cache initialization arguments
-        
+
     Returns:
         The initialized cache manager
     """
     global _cache_manager
-    logger.info(f"Initializing global cache manager: type={cache_type.__name__}, max_size={max_size}, ttl={ttl}s")
-    _cache_manager = CacheManager(
-        cache_type=cache_type,
-        max_size=max_size,
-        ttl=ttl,
-        **kwargs
+    logger.info(
+        f"Initializing global cache manager: type={cache_type.__name__}, max_size={max_size}, ttl={ttl}s"
     )
+    _cache_manager = CacheManager(cache_type=cache_type, max_size=max_size, ttl=ttl, **kwargs)
     logger.info("Global cache manager initialized successfully")
     return _cache_manager
 
@@ -300,4 +293,3 @@ def close_cache_manager() -> None:
         _cache_manager.close()
         _cache_manager = None
         logger.info("Global cache manager closed")
-

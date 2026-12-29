@@ -63,18 +63,27 @@ class TestGet:
 class TestUpdate:
     def test_user_can_change_own_email(self, client, auth_headers):
         me = _me(client, auth_headers)
-        res = client.patch(f"{USERS}/{me['id']}", json={"email": "new@example.com"}, headers=auth_headers)
+        res = client.patch(
+            f"{USERS}/{me['id']}", json={"email": "new@example.com"}, headers=auth_headers
+        )
         assert res.status_code == 200
         assert res.json()["email"] == "new@example.com"
         assert _me(client, auth_headers)["email"] == "new@example.com"
 
     def test_invalid_email_rejected(self, client, auth_headers):
         me = _me(client, auth_headers)
-        assert client.patch(f"{USERS}/{me['id']}", json={"email": "bad"}, headers=auth_headers).status_code == 422
+        assert (
+            client.patch(
+                f"{USERS}/{me['id']}", json={"email": "bad"}, headers=auth_headers
+            ).status_code
+            == 422
+        )
 
     def test_user_cannot_update_others(self, client, make_user, auth_headers):
         _, other = make_user("other@example.com")
-        res = client.patch(f"{USERS}/{other['id']}", json={"email": "x@example.com"}, headers=auth_headers)
+        res = client.patch(
+            f"{USERS}/{other['id']}", json={"email": "x@example.com"}, headers=auth_headers
+        )
         assert res.status_code == 403
 
     def test_only_admin_can_change_is_active(self, client, auth_headers):

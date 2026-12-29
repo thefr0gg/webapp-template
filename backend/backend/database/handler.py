@@ -4,29 +4,22 @@ This file contains a database class for handling database interactions.
 
 file:backend/backend/database/handler.py
 """
+
 import sqlalchemy
 
-from sqlalchemy.orm import (
-    DeclarativeBase,
-    sessionmaker
-)
-
 # Database connection
-from backend.database.conn import Database
-
 # Tables
-from backend.database.tables import *
+from backend.database.tables import Base
 
 # Logger
 from backend.logger import logger
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
 
 class DatabaseHandler:
     def __init__(self, database_engine: sqlalchemy.create_engine) -> None:
         self.database_engine = database_engine
-        self.database_session = sessionmaker(
-            bind=self.database_engine, expire_on_commit=False
-        )
-
+        self.database_session = sessionmaker(bind=self.database_engine, expire_on_commit=False)
 
         self.setup_tables(base=Base)
 
@@ -43,12 +36,12 @@ class DatabaseHandler:
         """
         # Test the connection first
         try:
-            with self.database_engine.connect() as conn:
+            with self.database_engine.connect():
                 logger.debug("Database connection successful")
         except Exception as e:
             logger.error(f"Database connection failed: {e}")
             raise
-        
+
         # Create the database tables.
         logger.debug("Setting up PostgreSQL tables for production")
         try:
@@ -68,7 +61,9 @@ class DatabaseHandler:
             base.metadata.create_all(self.database_engine)
             logger.debug("Table creation completed successfully")
         except Exception as e:
-            logger.error(f"Table creation failed: {str(e)}")
-            logger.info("If you have an existing database, you may need to manually update the schema.")
+            logger.error(f"Table creation failed: {e!s}")
+            logger.info(
+                "If you have an existing database, you may need to manually update the schema."
+            )
             logger.info("Please refer to the migration documentation for schema updates.")
             raise

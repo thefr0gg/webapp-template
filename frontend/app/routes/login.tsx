@@ -10,7 +10,7 @@ import { useForm } from "../lib/hooks";
 import { useAuth } from "../lib/auth";
 import { formatError } from "../lib/utils";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_args: Route.MetaArgs) {
   return [
     { title: "Login - webapp-template" },
     { name: "description", content: "Login to your account" },
@@ -49,9 +49,7 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-600 to-primary-800 items-center justify-center p-12">
         <div className="max-w-md text-white">
           <h2 className="text-3xl font-bold mb-4">Welcome back</h2>
-          <p className="text-primary-100 text-lg">
-            Sign in to pick up right where you left off.
-          </p>
+          <p className="text-primary-100 text-lg">Sign in to pick up right where you left off.</p>
         </div>
       </div>
 
@@ -93,8 +91,11 @@ export default function LoginPage() {
           </form>
 
           <p className="text-center text-sm text-gray-600 mt-6">
-            Don't have an account?{" "}
-            <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/register"
+              className="focus-ring rounded text-primary-600 hover:text-primary-700 font-medium"
+            >
               Create one
             </Link>
           </p>

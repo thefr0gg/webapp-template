@@ -28,21 +28,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Restore the session on first load.
   useEffect(() => {
     let cancelled = false;
-    if (!getAccessToken() && !getRefreshToken()) {
-      setStatus("anonymous");
-      return;
-    }
-    AuthService.getMe()
-      .then((me) => {
-        if (cancelled) return;
-        setUser(me);
-        setStatus("authenticated");
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setUser(null);
-        setStatus("anonymous");
-      });
+    const restore = async () => {
+      const hasTokens = Boolean(getAccessToken() || getRefreshToken());
+      const me = await (hasTokens ? AuthService.getMe().catch(() => null) : null);
+      if (cancelled) return;
+      setUser(me);
+      setStatus(me ? "authenticated" : "anonymous");
+    };
+    void restore();
     return () => {
       cancelled = true;
     };

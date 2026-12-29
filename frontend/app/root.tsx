@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { ButtonLink } from "./components/common";
 import { Header, Footer } from "./components/layout";
 import { AuthProvider } from "./lib/auth";
 
@@ -52,16 +53,14 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
+  let message = "Something went wrong";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? "Page not found" : "Something went wrong";
     details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
+      error.status === 404 ? "The requested page could not be found." : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
@@ -70,19 +69,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="max-w-md w-full text-center px-4">
-        <h1 className="text-6xl font-bold text-gray-900 mb-4">{message}</h1>
+        <h1 className="text-3xl font-bold text-gray-900 mb-4">{message}</h1>
         <p className="text-lg text-gray-600 mb-8">{details}</p>
         {stack && (
-          <pre className="w-full p-4 overflow-x-auto bg-gray-100 rounded text-left text-sm">
+          <pre className="w-full p-4 overflow-x-auto bg-gray-100 rounded-lg text-left text-sm">
             <code>{stack}</code>
           </pre>
         )}
-        <a
-          href="/"
-          className="inline-block mt-6 px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
-        >
-          Go Home
-        </a>
+        <ButtonLink to="/" size="lg" className="mt-6">
+          Go home
+        </ButtonLink>
       </div>
     </div>
   );

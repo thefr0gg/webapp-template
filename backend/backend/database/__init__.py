@@ -9,7 +9,7 @@ from backend.database.handler import DatabaseHandler
 from backend.database.tables import Base
 
 __all__ = [
+    "Base",
     "Database",
     "DatabaseHandler",
-    "Base",
 ]

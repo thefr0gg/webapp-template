@@ -3,11 +3,10 @@
 from datetime import timedelta
 
 import pytest
-from fastapi import HTTPException
-from jose import jwt
-
 from backend.auth.auth import Auth
 from backend.settings import settings
+from fastapi import HTTPException
+from jose import jwt
 
 
 @pytest.fixture()
@@ -59,7 +58,9 @@ class TestTokens:
         assert exc.value.status_code == 401
 
     def test_token_signed_with_other_key_rejected(self, auth, user):
-        forged = jwt.encode({"sub": user.id, "jti": "x", "type": "access", "exp": 9999999999}, "wrong-key")
+        forged = jwt.encode(
+            {"sub": user.id, "jti": "x", "type": "access", "exp": 9999999999}, "wrong-key"
+        )
         with pytest.raises(HTTPException):
             auth.verify_access_token(forged)
 

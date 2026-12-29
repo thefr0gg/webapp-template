@@ -39,7 +39,9 @@ describe("useForm", () => {
   it("resets isSubmitting even if the handler throws", async () => {
     const { result } = renderHook(() => useForm({}, () => Promise.reject(new Error("x"))));
     await act(async () => {
-      await result.current.handleSubmit({ preventDefault() {} } as unknown as React.FormEvent).catch(() => {});
+      await result.current
+        .handleSubmit({ preventDefault() {} } as unknown as React.FormEvent)
+        .catch(() => {});
     });
     expect(result.current.isSubmitting).toBe(false);
   });
@@ -61,12 +63,17 @@ describe("useAuthRequired", () => {
   it("redirects anonymous visitors to /login", async () => {
     const { result } = renderHook(() => useAuthRequired(), { wrapper });
     expect(result.current.isChecking).toBe(true);
-    await waitFor(() => expect(document.querySelector("[data-testid=location]")).toHaveTextContent("/login"));
+    await waitFor(() =>
+      expect(document.querySelector("[data-testid=location]")).toHaveTextContent("/login")
+    );
   });
 
   it("returns the user once authenticated, with no redirect", async () => {
     signedIn();
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(USER)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(USER))
+    );
     const { result } = renderHook(() => useAuthRequired(), { wrapper });
     await waitFor(() => expect(result.current.isChecking).toBe(false));
     expect(result.current.user).toEqual(USER);

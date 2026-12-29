@@ -5,20 +5,21 @@ This file contains a class for handling connections to the database.
 file:backend/backend/database/conn.py
 """
 
-import sqlalchemy
-
 from urllib.parse import quote
+
+import sqlalchemy
 from sqlalchemy_utils import database_exists
+
 
 class Database:
     def __init__(
-            self,
-            username: str,
-            password: str,
-            database_name: str,
-            host: str,
-            port: int,
-            database_uri: str | None = None
+        self,
+        username: str,
+        password: str,
+        database_name: str,
+        host: str,
+        port: int,
+        database_uri: str | None = None,
     ) -> None:
         self.username = username
         self.password = password
@@ -75,7 +76,6 @@ class Database:
         """
         return database_exists(database_uri)
 
-
     @classmethod
     def _create_database_uri(
         cls,
@@ -88,7 +88,6 @@ class Database:
         ssl_cert: str | None = None,
         ssl_key: str | None = None,
         ssl_root_cert: str | None = None,
-
     ) -> str:
         """
         Create a database uri to use to connect
@@ -118,9 +117,7 @@ class Database:
         password = quote(password)
         host = quote(host)
 
-        database_uri = (
-            f"postgresql+psycopg2://{username}:{password}@{host}:{port}/{database_name}"
-        )
+        database_uri = f"postgresql+psycopg2://{username}:{password}@{host}:{port}/{database_name}"
 
         # Add SSL parameters as query string
         params = []

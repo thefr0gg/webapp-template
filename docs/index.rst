@@ -11,3 +11,5 @@ development.
    :caption: Contents:
 
    getting-started
+   design-language
+   linting

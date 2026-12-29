@@ -5,17 +5,26 @@ import { USER, jsonResponse, renderApp, signedIn } from "~/test/helpers";
 describe("Welcome", () => {
   it("offers login and register to anonymous visitors", async () => {
     renderApp(<Welcome />);
-    expect(await screen.findByRole("link", { name: /login/i })).toHaveAttribute("href", "/login");
-    expect(screen.getByRole("link", { name: /register/i })).toHaveAttribute("href", "/register");
+    expect(await screen.findByRole("link", { name: /sign in/i })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: /create account/i })).toHaveAttribute(
+      "href",
+      "/register"
+    );
     expect(screen.queryByRole("link", { name: /go to dashboard/i })).toBeNull();
   });
 
   it("links signed-in users to the dashboard", async () => {
     signedIn();
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(USER)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(USER))
+    );
     renderApp(<Welcome />);
-    expect(await screen.findByRole("link", { name: /go to dashboard/i })).toHaveAttribute("href", "/dashboard");
-    expect(screen.queryByRole("link", { name: /login/i })).toBeNull();
+    expect(await screen.findByRole("link", { name: /go to dashboard/i })).toHaveAttribute(
+      "href",
+      "/dashboard"
+    );
+    expect(screen.queryByRole("link", { name: /sign in/i })).toBeNull();
   });
 
   it("renders the feature list", () => {

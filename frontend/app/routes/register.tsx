@@ -10,7 +10,7 @@ import { useForm } from "../lib/hooks";
 import { useAuth } from "../lib/auth";
 import { formatError, validatePasswordStrength } from "../lib/utils";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_args: Route.MetaArgs) {
   return [
     { title: "Register - webapp-template" },
     { name: "description", content: "Create a new account" },
@@ -65,9 +65,7 @@ export default function RegisterPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-600 to-primary-800 items-center justify-center p-12">
         <div className="max-w-md text-white">
           <h2 className="text-3xl font-bold mb-4">Get started</h2>
-          <p className="text-primary-100 text-lg">
-            Create an account to unlock your dashboard.
-          </p>
+          <p className="text-primary-100 text-lg">Create an account to unlock your dashboard.</p>
         </div>
       </div>
 
@@ -120,7 +118,10 @@ export default function RegisterPage() {
 
           <p className="text-center text-sm text-gray-600 mt-6">
             Already have an account?{" "}
-            <Link to="/login" className="text-primary-600 hover:text-primary-700 font-medium">
+            <Link
+              to="/login"
+              className="focus-ring rounded text-primary-600 hover:text-primary-700 font-medium"
+            >
               Sign in
             </Link>
           </p>

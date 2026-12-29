@@ -2,7 +2,6 @@ from datetime import timedelta
 
 from backend.auth.auth import Auth
 from backend.database.tables import AuthLog, RefreshToken
-
 from conftest import PASSWORD
 
 AUTH = "/api/v1/auth"
@@ -19,13 +18,25 @@ class TestRegister:
 
     def test_duplicate_email_rejected(self, client, make_user):
         make_user("dup@example.com")
-        res = client.post(f"{AUTH}/register", json={"email": "dup@example.com", "password": PASSWORD})
+        res = client.post(
+            f"{AUTH}/register", json={"email": "dup@example.com", "password": PASSWORD}
+        )
         assert res.status_code == 400
         assert res.json()["detail"] == "Email already registered"
 
     def test_validates_input(self, client):
-        assert client.post(f"{AUTH}/register", json={"email": "nope", "password": PASSWORD}).status_code == 422
-        assert client.post(f"{AUTH}/register", json={"email": "a@example.com", "password": "short"}).status_code == 422
+        assert (
+            client.post(
+                f"{AUTH}/register", json={"email": "nope", "password": PASSWORD}
+            ).status_code
+            == 422
+        )
+        assert (
+            client.post(
+                f"{AUTH}/register", json={"email": "a@example.com", "password": "short"}
+            ).status_code
+            == 422
+        )
 
     def test_password_is_hashed(self, client, db, make_user):
         make_user("hash@example.com")
@@ -37,7 +48,9 @@ class TestRegister:
 
     def test_rate_limited(self, client):
         codes = [
-            client.post(f"{AUTH}/register", json={"email": f"u{i}@example.com", "password": PASSWORD}).status_code
+            client.post(
+                f"{AUTH}/register", json={"email": f"u{i}@example.com", "password": PASSWORD}
+            ).status_code
             for i in range(7)
         ]
         assert codes[:5] == [201] * 5
@@ -91,7 +104,9 @@ class TestMe:
 
     def test_rejects_non_bearer_scheme(self, client, auth_headers):
         token = auth_headers["Authorization"].split()[1]
-        assert client.get(f"{AUTH}/me", headers={"Authorization": f"Basic {token}"}).status_code == 401
+        assert (
+            client.get(f"{AUTH}/me", headers={"Authorization": f"Basic {token}"}).status_code == 401
+        )
         assert client.get(f"{AUTH}/me", headers={"Authorization": "Bearer"}).status_code == 401
 
     def test_rejects_garbage_token(self, client):
@@ -131,7 +146,12 @@ class TestRefresh:
         assert res.status_code == 200
         second = res.json()
         assert second["refresh_token"] != first["refresh_token"]
-        assert client.get(f"{AUTH}/me", headers={"Authorization": f"Bearer {second['access_token']}"}).status_code == 200
+        assert (
+            client.get(
+                f"{AUTH}/me", headers={"Authorization": f"Bearer {second['access_token']}"}
+            ).status_code
+            == 200
+        )
 
     def test_old_refresh_token_is_revoked_after_rotation(self, client, make_user, login):
         make_user()

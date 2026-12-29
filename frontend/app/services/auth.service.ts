@@ -25,7 +25,9 @@ export interface TokenResponse {
 
 export class AuthService {
   static login(credentials: Credentials) {
-    return apiClient.post<TokenResponse>(API_ENDPOINTS.AUTH.LOGIN, credentials, { anonymous: true });
+    return apiClient.post<TokenResponse>(API_ENDPOINTS.AUTH.LOGIN, credentials, {
+      anonymous: true,
+    });
   }
 
   static register(data: Credentials) {
@@ -33,7 +35,11 @@ export class AuthService {
   }
 
   static logout(refresh_token: string) {
-    return apiClient.post<MessageResponse>(API_ENDPOINTS.AUTH.LOGOUT, { refresh_token }, { anonymous: true });
+    return apiClient.post<MessageResponse>(
+      API_ENDPOINTS.AUTH.LOGOUT,
+      { refresh_token },
+      { anonymous: true }
+    );
   }
 
   static getMe() {

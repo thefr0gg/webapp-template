@@ -30,11 +30,14 @@ describe("DashboardPage", () => {
   it("saves a new email with an authenticated PATCH", async () => {
     signedIn();
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
-      init?.method === "PATCH" ? jsonResponse({ ...USER, email: "new@example.com" }) : jsonResponse(USER)
+      init?.method === "PATCH"
+        ? jsonResponse({ ...USER, email: "new@example.com" })
+        : jsonResponse(USER)
     );
     renderApp(<DashboardPage />, { path: "/dashboard" });
 
     const input = await screen.findByLabelText("Email");
+    await waitFor(() => expect(input).toHaveValue(USER.email)); // prefill lands first
     await userEvent.clear(input);
     await userEvent.type(input, "new@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -49,7 +52,9 @@ describe("DashboardPage", () => {
   it("shows an error if the update fails", async () => {
     signedIn();
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
-      init?.method === "PATCH" ? jsonResponse({ detail: "Insufficient permissions" }, 403) : jsonResponse(USER)
+      init?.method === "PATCH"
+        ? jsonResponse({ detail: "Insufficient permissions" }, 403)
+        : jsonResponse(USER)
     );
     renderApp(<DashboardPage />, { path: "/dashboard" });
 

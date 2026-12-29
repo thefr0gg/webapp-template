@@ -8,7 +8,7 @@ import { useAuth } from "~/lib/auth";
 import { Button } from "./common";
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex items-center gap-1.5 font-medium ${isActive ? "text-primary-600" : "text-gray-700 hover:text-gray-900"}`;
+  `focus-ring rounded inline-flex items-center gap-1.5 font-medium ${isActive ? "text-primary-600" : "text-gray-700 hover:text-gray-900"}`;
 
 export function Header() {
   const { status, logout } = useAuth();
@@ -22,7 +22,7 @@ export function Header() {
   return (
     <header className="bg-white shadow-sm">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <Link to="/" className="text-2xl font-bold text-primary-600">
+        <Link to="/" className="focus-ring rounded text-2xl font-bold text-primary-600">
           webapp-template
         </Link>
 
@@ -35,7 +35,7 @@ export function Header() {
               </NavLink>
               <Button onClick={handleLogout} variant="secondary" size="sm">
                 <LogOut className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                Logout
+                Sign out
               </Button>
             </>
           )}
@@ -43,11 +43,11 @@ export function Header() {
             <>
               <NavLink to="/login" className={navLink}>
                 <LogIn className="h-4 w-4" aria-hidden="true" />
-                Login
+                Sign in
               </NavLink>
               <NavLink to="/register" className={navLink}>
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
-                Register
+                Create account
               </NavLink>
             </>
           )}

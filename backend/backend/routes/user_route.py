@@ -5,16 +5,15 @@ User CRUD routes.
 file: backend/backend/routes/user_route.py
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-
 from backend.auth.auth import Auth
 from backend.auth.dependency import get_auth
 from backend.database.tables import User
 from backend.route_models import (
+    UserListResponse,
     UserResponse,
     UserUpdateRequest,
-    UserListResponse,
 )
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 user_router = APIRouter(prefix="/api/v1/users", tags=["users"])
 

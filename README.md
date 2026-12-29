@@ -422,6 +422,19 @@ FastAPI automatically generates interactive documentation:
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
+## 🧹 Linting and design rules
+
+| | Check | Fix |
+|---|---|---|
+| Backend (Ruff) | `poetry run ruff check . && poetry run ruff format --check .` | `poetry run ruff check . --fix && poetry run ruff format .` |
+| Frontend (ESLint + Prettier) | `cd frontend && npm run lint` | `cd frontend && npm run lint:fix` |
+
+In devp these are the `lint-backend`, `lint-frontend`, `fix-backend` and `fix-frontend` entries.
+
+The UI follows a small design language (palette, type scale, spacing, components, accessibility, copy)
+documented in [`docs/design-language.rst`](docs/design-language.rst). The frontend lint rules enforce the
+mechanical parts: palette, text contrast, no inline styles, no raw `<button>`, Lucide icons only.
+
 ## 🧪 Testing
 
 ### Backend Tests

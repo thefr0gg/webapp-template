@@ -14,7 +14,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BUTTON_BASE =
-  "font-medium rounded-lg transition-colors duration-200 inline-flex items-center justify-center";
+  "focus-ring font-medium rounded-lg transition-colors duration-200 inline-flex items-center justify-center";
 
 const BUTTON_VARIANTS = {
   primary: "bg-primary-600 text-white hover:bg-primary-700 disabled:bg-gray-400",
@@ -36,7 +36,10 @@ export function ButtonLink({
   ...props
 }: LinkProps & Pick<ButtonProps, "variant" | "size">) {
   return (
-    <Link className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className)} {...props} />
+    <Link
+      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className)}
+      {...props}
+    />
   );
 }
 
@@ -85,10 +88,7 @@ export function Input({ label, error, className, id, ...props }: InputProps) {
   return (
     <div className="w-full">
       {label && (
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-medium text-gray-700 mb-1"
-        >
+        <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
           {label}
         </label>
       )}

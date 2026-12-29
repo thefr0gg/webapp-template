@@ -3,7 +3,8 @@ import { ApiError } from "./api";
 
 describe("cn", () => {
   it("joins classes and drops falsy values", () => {
-    expect(cn("a", false && "b", undefined, "c")).toBe("a c");
+    const hidden = false as boolean;
+    expect(cn("a", hidden && "b", undefined, "c")).toBe("a c");
   });
 
   it("lets later Tailwind classes win", () => {
@@ -14,7 +15,9 @@ describe("cn", () => {
 describe("formatError", () => {
   it("uses the message of Error instances", () => {
     expect(formatError(new Error("boom"))).toBe("boom");
-    expect(formatError(new ApiError("Invalid email or password", 401))).toBe("Invalid email or password");
+    expect(formatError(new ApiError("Invalid email or password", 401))).toBe(
+      "Invalid email or password"
+    );
   });
 
   it("passes strings through", () => {

@@ -23,3 +23,27 @@ autostart = false
 name = "serve-docs"
 command = "poetry run python scripts/build_backend_docs.py serve --port 9000"
 autostart = false
+
+# --- Linting (on demand; `s` to run, output stays in the pane) ---
+
+[[process]]
+name = "lint-backend"
+command = "poetry run ruff check . && poetry run ruff format --check ."
+autostart = false
+
+[[process]]
+name = "lint-frontend"
+command = "npm run lint"
+cwd = "frontend"
+autostart = false
+
+[[process]]
+name = "fix-backend"
+command = "poetry run ruff check . --fix && poetry run ruff format ."
+autostart = false
+
+[[process]]
+name = "fix-frontend"
+command = "npm run lint:fix"
+cwd = "frontend"
+autostart = false

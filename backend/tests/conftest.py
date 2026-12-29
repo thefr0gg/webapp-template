@@ -4,15 +4,14 @@ Postgres nor a running server is needed.
 """
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
 from backend.api import api
 from backend.cache.cache_manager import init_cache_manager
 from backend.database.tables import Base, User
 from backend.rate_limiter import FastAPILimiter
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 PASSWORD = "Passw0rdXyz"
 

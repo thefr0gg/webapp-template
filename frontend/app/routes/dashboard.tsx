@@ -3,14 +3,14 @@
  */
 
 import { Activity, Users, Zap } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Route } from "./+types/dashboard";
 import { useAuthRequired } from "~/lib/hooks";
 import { Card, Loader, Button, Input, Alert } from "~/components/common";
 import { UserService } from "~/services/user.service";
 import { formatError } from "~/lib/utils";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(_args: Route.MetaArgs) {
   return [
     { title: "Dashboard - webapp-template" },
     { name: "description", content: "Your dashboard" },
@@ -19,21 +19,19 @@ export function meta({}: Route.MetaArgs) {
 
 const PLACEHOLDER_STATS = [
   { label: "Total Users", icon: Users, value: "—", accent: "text-primary-600" },
-  { label: "Active Sessions", icon: Activity, value: "—", accent: "text-emerald-600" },
-  { label: "API Calls", icon: Zap, value: "—", accent: "text-violet-600" },
+  { label: "Active Sessions", icon: Activity, value: "—", accent: "text-primary-600" },
+  { label: "API Calls", icon: Zap, value: "—", accent: "text-primary-600" },
 ];
 
 export default function DashboardPage() {
   const { user, isChecking } = useAuthRequired();
 
-  const [email, setEmail] = useState("");
+  // `null` until the user edits the field; until then show the saved email.
+  const [draftEmail, setDraftEmail] = useState<string | null>(null);
+  const email = draftEmail ?? user?.email ?? "";
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (user) setEmail(user.email);
-  }, [user]);
 
   if (isChecking || !user) {
     return (
@@ -75,7 +73,7 @@ export default function DashboardPage() {
               {stat.label}
             </h3>
             <p className={`text-3xl font-bold ${stat.accent}`}>{stat.value}</p>
-            <p className="text-xs text-gray-400 mt-1">Demo placeholder</p>
+            <p className="text-xs text-gray-500 mt-1">Demo placeholder</p>
           </Card>
         ))}
       </div>
@@ -100,7 +98,7 @@ export default function DashboardPage() {
               label="Email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => setDraftEmail(e.target.value)}
               required
             />
           </div>

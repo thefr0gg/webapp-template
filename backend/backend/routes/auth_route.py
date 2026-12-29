@@ -5,24 +5,23 @@ Authentication routes: register, login, logout, refresh, me.
 file: backend/backend/routes/auth_route.py
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-
 from backend.auth.auth import Auth
 from backend.auth.dependency import get_auth
 from backend.database.tables import User
-from backend.settings import settings
-from backend.route_models import (
-    RegisterRequest,
-    LoginRequest,
-    UserResponse,
-    MessageResponse,
-    RefreshRequest,
-    TokenResponse,
-)
-from backend.rate_limiter.depends import RateLimiter
 
 # Logger
 from backend.logger import logger
+from backend.rate_limiter.depends import RateLimiter
+from backend.route_models import (
+    LoginRequest,
+    MessageResponse,
+    RefreshRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserResponse,
+)
+from backend.settings import settings
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 auth_router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -75,7 +74,9 @@ async def login(
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     access_token = auth.create_access_token(user.id, _user_scopes(user))
-    refresh_token = auth.create_refresh_token(user.id, device_id=request.client.host if request.client else "unknown")
+    refresh_token = auth.create_refresh_token(
+        user.id, device_id=request.client.host if request.client else "unknown"
+    )
 
     auth.log_auth_event(
         user_id=user.id,

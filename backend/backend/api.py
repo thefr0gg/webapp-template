@@ -5,22 +5,20 @@ This is where our api is defined, along side the routes.
 file:backend/backend/api.py
 """
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-
 from contextlib import asynccontextmanager
+
+# Logger
+# Rate limiter
+from backend.rate_limiter import FastAPILimiter
 
 # Routes
 from backend.routes import routes
 
-# Rate limiter
-from backend.rate_limiter import FastAPILimiter
-
 # Settings
 from backend.settings import settings
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-# Logger
-from backend.logger import logger
 
 @asynccontextmanager
 async def lifespan(api: FastAPI):
@@ -31,12 +29,14 @@ async def lifespan(api: FastAPI):
 
     # Initialize the cache manager
     from backend.cache.cache_manager import init_cache_manager
+
     init_cache_manager(max_size=2000, ttl=3600)
 
     await FastAPILimiter.init()
 
     # Initialize the database
     from backend.database import Database, DatabaseHandler
+
     database = Database(
         username=settings.db_user,
         password=settings.db_password,
@@ -56,9 +56,7 @@ async def lifespan(api: FastAPI):
 
 
 # Initialize the api
-api = FastAPI(
-    lifespan=lifespan
-)
+api = FastAPI(lifespan=lifespan)
 
 # CORS
 api.add_middleware(

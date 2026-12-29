@@ -1,7 +1,5 @@
 import time
 
-import pytest
-
 from backend.cache.cache_manager import CacheManager
 
 

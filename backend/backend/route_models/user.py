@@ -5,20 +5,17 @@ Request/response schemas for the user CRUD routes.
 file: backend/backend/route_models/user.py
 """
 
-from typing import List, Optional
-
-from pydantic import BaseModel, EmailStr
-
 from backend.route_models.auth import UserResponse
+from pydantic import BaseModel, EmailStr
 
 
 class UserUpdateRequest(BaseModel):
-    email: Optional[EmailStr] = None
-    is_active: Optional[bool] = None
+    email: EmailStr | None = None
+    is_active: bool | None = None
 
 
 class UserListResponse(BaseModel):
-    items: List[UserResponse]
+    items: list[UserResponse]
     total: int
     limit: int
     offset: int

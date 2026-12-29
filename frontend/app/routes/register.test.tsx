@@ -37,7 +37,13 @@ describe("RegisterPage", () => {
     fetchMock
       .mockImplementationOnce(async () => jsonResponse(USER, 201))
       .mockImplementationOnce(async () =>
-        jsonResponse({ access_token: "a", refresh_token: "r", token_type: "bearer", expires_in: 900, user: USER })
+        jsonResponse({
+          access_token: "a",
+          refresh_token: "r",
+          token_type: "bearer",
+          expires_in: 900,
+          user: USER,
+        })
       );
     renderApp(<RegisterPage />, { path: "/register" });
 
@@ -53,7 +59,9 @@ describe("RegisterPage", () => {
   });
 
   it("shows server errors such as a duplicate email", async () => {
-    fetchMock.mockImplementation(async () => jsonResponse({ detail: "Email already registered" }, 400));
+    fetchMock.mockImplementation(async () =>
+      jsonResponse({ detail: "Email already registered" }, 400)
+    );
     renderApp(<RegisterPage />, { path: "/register" });
     await fill("me@example.com", "Passw0rdXyz", "Passw0rdXyz");
     expect(await screen.findByRole("alert")).toHaveTextContent("Email already registered");

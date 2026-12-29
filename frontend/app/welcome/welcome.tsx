@@ -3,9 +3,21 @@ import { ButtonLink } from "~/components/common";
 import { useAuth } from "~/lib/auth";
 
 const FEATURES = [
-  { icon: Zap, title: "Fast & Modern", text: "Built with React, TypeScript, and Vite for optimal performance" },
-  { icon: ShieldCheck, title: "Secure", text: "JWT authentication with refresh-token rotation and protected routes" },
-  { icon: Layers, title: "Complete", text: "Full-stack template with frontend, backend, and database setup" },
+  {
+    icon: Zap,
+    title: "Fast & Modern",
+    text: "Built with React, TypeScript, and Vite for optimal performance",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Secure",
+    text: "JWT authentication with refresh-token rotation and protected routes",
+  },
+  {
+    icon: Layers,
+    title: "Complete",
+    text: "Full-stack template with frontend, backend, and database setup",
+  },
 ];
 
 export function Welcome() {
@@ -18,7 +30,8 @@ export function Welcome() {
       </h1>
 
       <p className="text-xl text-gray-600 mb-12 max-w-2xl text-center">
-        A modern full-stack web application template with authentication, API integration, and a professional UI.
+        A modern full-stack web application template with authentication, API integration, and a
+        professional UI.
       </p>
 
       <div className="flex gap-4 min-h-12">
@@ -32,11 +45,11 @@ export function Welcome() {
           <>
             <ButtonLink to="/login" size="lg">
               <LogIn className="h-5 w-5 mr-2" aria-hidden="true" />
-              Login
+              Sign in
             </ButtonLink>
             <ButtonLink to="/register" size="lg" variant="secondary">
               <UserPlus className="h-5 w-5 mr-2" aria-hidden="true" />
-              Register
+              Create account
             </ButtonLink>
           </>
         )}
