@@ -45,7 +45,7 @@ export default function LoginPage() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-140px)] flex">
+    <div className="min-h-[calc(100vh-5.25rem)] flex">
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-600 to-primary-800 items-center justify-center p-12">
         <div className="max-w-md text-white">
           <h2 className="text-3xl font-bold mb-4">Welcome back</h2>

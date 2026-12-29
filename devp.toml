@@ -3,15 +3,23 @@ version = "0.3.0"
 config-version = "1.2"
 
 [[process]]
+name = "database"
+command = "docker compose -p webapp-template-dev --env-file .env up --wait db && docker compose -p webapp-template-dev --env-file .env logs -f db"
+ready_when = "Healthy"
+ready_timeout = 120
+
+[[process]]
 name = "backend"
 command = "poetry run uvicorn backend.api:api --reload --no-proxy-headers --log-config ./uvicorn.ini"
 cwd = "backend"
+depends_on = ["database"]
 autostart = true
 
 [[process]]
 name = "frontend"
 command = "npm run dev"
 cwd = "frontend"
+depends_on = ["backend"]
 autostart = true
 
 [[process]]

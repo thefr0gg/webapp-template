@@ -14,6 +14,11 @@ describe("Header", () => {
     expect(screen.queryByRole("button", { name: /sign out/i })).toBeNull();
   });
 
+  it.each(["/login", "/register"])("is not rendered on %s", (path) => {
+    renderApp(<Header />, { path });
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+
   describe("when signed in", () => {
     const mockApi = () =>
       vi.stubGlobal(
@@ -86,8 +91,9 @@ describe("Header", () => {
 
       await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/login"));
       expect(localStorage.getItem("refresh_token")).toBeNull();
-      expect(await screen.findByRole("link", { name: /sign in/i })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull()
+      );
     });
   });
 });

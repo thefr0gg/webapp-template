@@ -2,7 +2,7 @@
 name = "webapp-template"
 version = "0.1.0"
 description = ""
-authors = ["ramsy0dev <ramsy0dev@gmail.com>"]
+authors = ["thefr0gg <thelonelyfrogg@gmail.com>"]
 readme = "README.md"
 package-mode = false
 

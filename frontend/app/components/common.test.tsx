@@ -101,3 +101,28 @@ it("Loader renders an svg spinner", () => {
   const svg = container.querySelector("svg");
   expect(svg).toHaveClass("animate-spin", "h-12");
 });
+
+describe("Input password toggle", () => {
+  it("shows and hides the password without submitting the form", async () => {
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Input label="Password" type="password" />
+      </form>
+    );
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+
+    await userEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+
+    await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("is only added to password fields", () => {
+    render(<Input label="Email" type="email" />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

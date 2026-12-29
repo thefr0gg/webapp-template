@@ -198,3 +198,6 @@ cython_debug/
 #     Sphinx docs .gitignore       #
 # -------------------------------- #
 _build/
+
+# devp control API (holds an access token)
+.devp-api.json

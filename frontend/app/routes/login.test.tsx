@@ -75,6 +75,6 @@ describe("LoginPage", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByRole("button", { name: /loading/i })).toBeDisabled();
   });
 });
